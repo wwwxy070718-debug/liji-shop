@@ -1,0 +1,2122 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>栗叽小铺 · 动态试玩</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#542e23;background:#2c1a17}
+body{margin:0;min-height:100dvh;display:grid;place-items:center}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #21625a;outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+[hidden]{display:none!important}
+.game{position:relative;width:min(100vw,177.77dvh);aspect-ratio:16/9;overflow:hidden;background:#714734 center/cover no-repeat;isolation:isolate}
+.scene-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+.cover-actions{position:absolute;inset:0}
+.cover-start{position:absolute;left:53%;top:64%;width:33%;height:17%;border:0;border-radius:2em;background:transparent}
+.cover-start:active{background:#74263b2b}
+.cover-icon{position:absolute;top:84%;width:8%;height:14%;border:0;border-radius:55%;background:transparent}
+#coverSound{left:80%}#coverHelp{left:89%}
+.hud,.toolbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;z-index:4}
+.hud{position:absolute;top:3%;left:3%;right:3%;justify-content:space-between;pointer-events:none}
+.hud>*{pointer-events:auto}
+.pill,.toolbar button,.dialog button:not(.prop),.sound{border:1px solid #b97f61;background:#fff0d7;border-radius:1.2rem;box-shadow:0 3px 0 #69372d59;padding:.5rem .85rem;font-weight:700}
+.pill{margin:0}
+.toolbar{position:absolute;bottom:3%;left:3%;right:3%;justify-content:center}
+.toolbar button:active,.dialog button:not(.prop):active,.sound:active{transform:translateY(2px) scale(.97)}
+.toolbar button.primary,.dialog button.primary{background:#a13652;color:#fff;border-color:#a13652}
+.tip{z-index:4;position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:#3e201be8;color:#fff7e9;padding:.45rem .85rem;border-radius:1rem;text-align:center;margin:0;max-width:90%;width:max-content}
+.actor{position:absolute;left:0;top:0;width:11%;height:26%;z-index:2;pointer-events:none;will-change:transform}
+.actor img{width:100%;height:100%;object-fit:contain;object-position:center bottom;transform-origin:center bottom;filter:drop-shadow(0 4px 2px #3d21176b)}
+.actor.walking img{animation:step .32s ease-in-out infinite alternate}
+.actor.facing-right img{scale:-1 1}
+@keyframes step{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-5%) rotate(4deg)}}
+.order{position:absolute;z-index:3;left:31%;top:41%;transform:translate(-50%,-100%);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4rem;padding:.4rem .55rem .4rem .75rem;border:2px solid #945742;border-radius:1rem;background:#fff6e0;box-shadow:0 3px 6px #3d211755;font-size:clamp(10px,1.4vw,18px);text-align:left;max-width:42%}
+.order:after{content:"";position:absolute;top:100%;left:45%;border:7px solid transparent;border-top-color:#945742}
+.order-text{display:grid;gap:.15rem}
+.order-text span{font-size:.85em}
+.order button{border:0;border-radius:1rem;background:#a13652;color:white;padding:.33em .6em;font-weight:700;white-space:nowrap}
+.flying{position:absolute;z-index:5;pointer-events:none;width:8%;height:12%;object-fit:contain}
+.dialog{margin:auto;border:1px solid #b27858;border-radius:1.4rem;width:min(94vw,640px);max-height:92dvh;overflow:auto;padding:clamp(.75rem,2.5vw,1.5rem);color:inherit;background:#fff1d8;box-shadow:0 18px 55px #351d18aa}
+.dialog::backdrop{background:#2c1717a8}
+.dialog h1,.dialog h2{margin:0;font-family:Georgia,"Microsoft YaHei",serif}
+.dialog h2{font-size:clamp(1.2rem,4vw,1.65rem)}
+.dialog p{margin:.45rem 0;line-height:1.5}
+.dialog header,.dialog footer{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.dialog footer{margin-top:.75rem}
+.mini{width:min(92vw,440px)}
+.board{position:relative;margin:.65rem 0;aspect-ratio:2/1;min-height:140px;isolation:isolate;overflow:hidden;border:1px solid #a9684d;border-radius:1rem;background:repeating-linear-gradient(3deg,#f1c491 0 24px,#edbb86 25px 27px,#f4cb9d 28px 45px);box-shadow:inset 0 0 22px #84513f30}
+.prop{position:absolute;width:27%;height:58%;padding:0;border:0;background:transparent;touch-action:none;z-index:2}
+button.prop{filter:drop-shadow(0 3px 2px #3d211746);cursor:grab}
+button.prop:disabled{opacity:1;cursor:default}
+button.prop:active{cursor:grabbing}
+.prop img,.flying img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.prop.movable img{animation:invite 1.35s ease-in-out infinite}
+@keyframes invite{50%{transform:translateY(-5px)}}
+#dough{left:36.5%;top:23%}
+#paste{left:7%;top:25%;width:20%;height:48%}
+#basket,#lid{left:65%;top:21%;width:32%;height:65%}
+#basket{z-index:1}
+#lid{z-index:3}
+#lid:not([hidden]) img{animation:cover-basket .28s ease-out both}
+@keyframes cover-basket{from{transform:translateY(-45%);opacity:0}to{transform:translateY(0);opacity:1}}
+#dropMark{position:absolute;z-index:1;inset:24% 36% 24%;border:2px dashed #fff1d0;border-radius:50%;pointer-events:none}
+#dropMark.steamer-target{inset:25% 4% 20% 66%}
+#dough.pinch img{animation:pinch .37s ease-out}
+@keyframes pinch{0%{transform:scale(1.12,.82)}55%{transform:scale(.87,1.18)}}
+.steam{position:absolute;z-index:4;left:74%;top:20%;height:52%;width:16%;pointer-events:none}
+.steam i{position:absolute;bottom:0;left:14%;width:28%;height:40%;background:#fff8e4;border-radius:50%;filter:blur(4px);opacity:0}
+.steam i:nth-child(2){left:42%;animation-delay:.16s}
+.steam i:nth-child(3){left:67%;animation-delay:.32s}
+.steam.active i{animation-name:steam;animation-duration:.85s;animation-iteration-count:2}
+@keyframes steam{24%{opacity:.8}to{transform:translate(7px,-100%) scale(1.6);opacity:0}}
+.result{min-height:1.5em}
+.shop .hud{justify-content:flex-start;top:4.1%;left:17%;gap:.4rem}
+.shop .hud .pill{padding:.2em .65em;border-radius:1em;font-size:clamp(9px,1.35vw,19px)}
+.shop .sound{position:absolute;top:-.7em;right:8%;width:9%;height:3.3em;background:transparent;box-shadow:none;border:0;font-size:clamp(9px,1.35vw,19px);color:transparent}
+.shop #moneyPill{min-width:12%;text-align:center}
+.shop .toolbar{position:absolute;inset:auto 0 1% 0;height:12%;display:block}
+.shop .toolbar button{min-width:0;padding:.3em .6em;font-size:clamp(9px,1.35vw,18px)}
+.shop .toolbar .original-control{position:absolute;height:100%;width:23%;background:transparent;border:0;box-shadow:none;color:transparent}
+.shop .toolbar .original-control:active{background:#68263530}
+#menuButton{left:6%}#market{left:29%}#decor{left:52%}#ledger{left:74%}
+.shop .toolbar .quick{position:absolute;bottom:108%;width:max-content}
+#cook{position:absolute;z-index:4;left:12.9%;top:34%;font-size:clamp(9px,1.35vw,18px);padding:.3em .62em;background:#a13652;color:white}
+#home{position:absolute;top:2%;right:2.6%;width:7%;height:10%;border:0;background:transparent;color:transparent;z-index:4;border-radius:50%}
+.shop .tip{bottom:15%}
+.shop .order{left:43%}
+.shop .order:after{left:36%}
+.street-door{position:absolute;z-index:3;left:87.5%;top:17%;width:12%;height:41%;border:0;border-radius:1rem;background:transparent}
+.street-door:active{background:#ffdb8b30}
+.door-label{position:absolute;bottom:4%;right:7%;background:#69313e;color:#fff9e9;border:1px solid #e4ab78;border-radius:1rem;padding:.25em .6em;font-size:clamp(9px,1.15vw,16px);white-space:nowrap}
+.counter-case{position:absolute;left:4.2%;top:50%;width:14.4%;height:23%;z-index:2;display:grid;grid-template-rows:auto 1fr minmax(12%,auto);gap:3%;padding:2% .38% .45%;border-radius:6% 6% 4% 4%;border:clamp(2px,.5vw,7px) solid #874823;background:linear-gradient(96deg,#b77742,#efad61 12%,#c98147 76%,#8d4e2d);box-shadow:0 5px 0 #60341e,3px 8px 7px #3d231859,inset 0 0 0 2px #ffdf995e;text-align:center}
+.counter-case::before{content:"";position:absolute;left:-4%;right:-4%;top:-5%;height:11%;border:1px solid #85471f;border-radius:5px;background:linear-gradient(#f5b977,#b57542);box-shadow:0 3px 0 #80441f;pointer-events:none}
+.counter-case:active{filter:brightness(1.1)}
+.case-label{justify-self:center;color:#fff4df;background:#7e4730;border:1px solid #d3a56f;border-radius:1rem;padding:.1em .6em;font-size:clamp(8px,1.1vw,16px);white-space:nowrap;font-weight:700}
+.case-preview{display:grid;grid-template-rows:1fr 1fr;min-height:0;gap:3px;overflow:hidden;border:1px solid #916445;background:linear-gradient(125deg,#fcffff77 3% 18%,#fcffff15 19% 33%,#f9fffd50 34% 42%,#f9fffd16 43%),#8d6a42}
+.case-preview .shelf{padding:0;gap:1px;border:0;border-bottom:3px solid #a86e43;background:#fff8db47;border-radius:0;align-items:end}
+.case-preview .slot{align-self:end;border:0;background:transparent}
+.case-preview .slot.good img{filter:drop-shadow(0 1px 2px #e49127)}
+.case-preview .slot img{width:100%;height:100%}
+.case-foot{height:100%;border-radius:3px;border:1px solid #874823;background:repeating-linear-gradient(1deg,#b46e43 0 4px,#ab663d 5px 6px,#cd8b52 7px 10px)}
+.street-map .map-ui{position:absolute;inset:0}
+.map-heading{position:absolute;top:2%;left:3%;margin:0;background:#6b3541eb;color:#fff4d8;border:2px solid #e3ab77;border-radius:1.1rem;padding:.3em .7em;font-size:clamp(13px,2.1vw,28px)}
+.place{position:absolute;display:grid;align-items:end;justify-items:center;min-width:0;border:0;background:transparent;border-radius:1rem;padding:0 0 2%;color:#552a22}
+.place span{border:1px solid #a6664f;background:#fff0d8f5;box-shadow:0 2px 3px #6436228a;border-radius:1rem;padding:.22em .65em;font-size:clamp(10px,1.45vw,19px);font-weight:750;white-space:nowrap}
+.place.store span{background:#a03952;color:#fff8e3;border-color:#fff3c7}
+.place:hover span,.place:active span{transform:translateY(-2px);filter:brightness(1.08)}
+.place-preview{height:clamp(128px,32vw,225px);margin-top:.6rem;border-radius:.8rem;overflow:hidden;position:relative;background:#a46a48}
+.place-preview img{position:absolute;max-width:none;object-fit:fill}
+.shelves{display:grid;gap:.5rem;max-height:45dvh;overflow:auto;padding:.6rem;background:#a9613f;border:4px solid #824529;border-radius:.8rem}
+.shelf{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:5px 3px;border-bottom:5px solid #bd814e;background:#f5d7a9;border-radius:.25rem}
+.slot{aspect-ratio:1;display:grid;place-items:center;position:relative;background:#fff6dd;border:1px dashed #c6996c;border-radius:.25rem}
+.slot img{width:94%;height:94%;object-fit:contain}
+.slot.good{border:1px solid #b57519;background:#ffe0a3}
+.quality-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:.7rem;font-size:.88rem}
+.quality-track{height:1.4rem;position:relative;margin:1rem .4rem .45rem;border:2px solid #754733;border-radius:1rem;background:linear-gradient(90deg,#b66b65 0 25%,#f5d292 25% 43%,#f3a336 43% 57%,#f5d292 57% 75%,#b66b65 75% 100%)}
+#needle{position:absolute;top:-.46rem;bottom:-.46rem;left:0%;width:5px;background:#fff9e5;border:1px solid #5d3128;border-radius:3px;transform:translateX(-50%)}
+.menu-entry{padding:.75rem;border:1px solid #bc8464;border-radius:.75rem;margin:.65rem 0;background:#ffead0}
+.menu-entry h3{margin:0}
+.raw-bun{filter:grayscale(1) brightness(1.24) contrast(.72)}
+.settlement{text-align:center}
+.settlement header{justify-content:center}
+.quality-badge{display:inline-block;margin:.65rem 0 .25rem;padding:.25rem .85rem;border-radius:1rem;background:#f2d7a2;font-weight:800;color:#603919}
+.quality-badge[data-quality="美味"]{background:#f3be57}
+.quality-badge[data-quality="失败"]{background:#e9b3aa;color:#632b22}
+.result-food{height:clamp(130px,35dvh,245px);position:relative;margin:.45rem 0;border-radius:1rem;background:radial-gradient(ellipse,#fffcf2,#f4cfa3)}
+.result-food img{position:absolute;inset:0;margin:auto;width:70%;height:87%;object-fit:contain;filter:drop-shadow(0 7px 5px #743d334a)}
+.result-food img.failed{filter:grayscale(.8) sepia(.55) brightness(.52) contrast(1.3) drop-shadow(0 7px 5px #743d334a)}
+.settlement footer{justify-content:center}
+.cover-start{left:57.3%;top:60.8%;width:23.4%;height:14.3%}
+#coverSound{left:83.75%;top:84.3%;width:7%;height:12%}
+.cover-sound-tip{position:absolute;left:87.25%;bottom:16.5%;transform:translateX(-62%);width:max-content;margin:0;padding:.3em .65em;border:1px solid #bd7048;border-radius:1em;background:#fff1d4;color:#74352a;box-shadow:0 2px 5px #4f201758;font-size:clamp(10px,1.45vw,20px);font-weight:700;pointer-events:none}
+.cover-sound-tip::after{content:"";position:absolute;left:62%;top:100%;border:6px solid transparent;border-top-color:#bd7048;transform:translateX(-50%)}
+#coverHelp{left:91.45%;top:84.3%;width:7%;height:12%}
+#ledger span{position:absolute;top:50%;left:58%;transform:translate(-50%,-50%);display:grid;place-items:center;width:39%;height:56%;border-radius:35%;background:#fff0d7;color:#731a27;font-size:clamp(13px,2.8vw,42px);font-weight:900;white-space:nowrap}
+.yard-button{position:absolute;left:2.6%;top:28%;z-index:4;background:#835037;color:#fff1d5;border:2px solid #e5b681;border-radius:.55rem;padding:.3em .7em;box-shadow:0 3px 0 #57321c;font-size:clamp(10px,1.4vw,18px);font-weight:750}
+.yard-ui{position:absolute;inset:0}
+.yard-ui button{position:absolute;left:3%;bottom:5%}
+.yard-ui .yard-fish{left:42%;top:49%;bottom:auto}
+.yard-ui .yard-flowers{left:5%;top:32%;bottom:auto}
+.yard-ui .yard-hit{background:transparent;border:0;box-shadow:none;width:28%;height:37%;bottom:auto;top:6%}
+.yard-ui .bridge-hit{left:25%;top:34%;width:47%;height:47%}
+.scene-art.panoramic{object-fit:contain;background:#5c4633}
+.tea-ui{position:absolute;inset:0;color:#642e24}
+.tea-heading{position:absolute;top:4%;left:50%;transform:translateX(-50%);margin:0;padding:.25em 1em;border:2px solid #d3a26e;border-radius:.8em;background:#ffebcd;font-size:clamp(14px,2.55cqw,36px);white-space:nowrap}
+.tea-return,.tea-balance{position:absolute;top:4%;left:3%;margin:0;font-size:clamp(10px,1.48cqw,21px);z-index:3}
+.tea-balance{left:auto;right:3%}
+.tea-door{position:absolute;inset:22% 51% 11% 4%;border:0;background:transparent;border-radius:1rem}
+.tea-door.right{inset:22% 4% 11% 51%}
+.tea-door span{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(12px,2.1cqw,30px);background:#ffeccf}
+.tea-display{position:absolute;inset:19% 4% 7%;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.55%;font-size:clamp(9px,1.38cqw,21px)}
+.tea-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2.5%;background:#93482c;border:clamp(3px,.7cqw,10px) ridge #d48b55;padding:1.8%;border-radius:.6rem;min-height:0}
+.tea-tile{min-height:0;padding:2%;border:clamp(1px,.23cqw,4px) ridge #e3a975;border-radius:.4rem;background:linear-gradient(#a65b38,#cc8554 80%,#e5b88a 81%);display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:2%;color:#6a2e22}
+.tea-tile[aria-pressed=true]{outline:2px solid #fff0a6;outline-offset:-2px}
+.tea-tile img,.tea-details img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 2px #521e1945)}
+.tea-tile span,.tea-tile strong{border-radius:1em;background:#ffeed0;border:1px solid #bd8258;padding:.06em .56em;line-height:1.15;white-space:nowrap}
+.tea-details{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;align-content:start;gap:.22em;background:#fff0da;border:clamp(2px,.52cqw,7px) double #c97569;border-radius:1rem;padding:3.2% 5%;overflow:auto;min-height:0}
+.tea-details h2{font-size:clamp(12px,2.05cqw,28px);text-align:center;margin:0;background:#ffe0be;border:1px solid #d99971;border-radius:1em}
+.tea-details p{margin:0;line-height:1.18}
+.tea-details button{justify-self:center;padding:.15em .8em;color:#fff5e8;background:#a13652}
+.tea-status{position:absolute;top:13%;right:4%;margin:0;background:#fff0d7;padding:.18em .55em;border-radius:.6em;font-size:clamp(9px,1.15cqw,17px)}
+.tea-status:empty{display:none}
+#dianchaFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#3b241a}
+.yard-ui button,.outside-ui button{font-size:clamp(10px,1.5cqw,20px)}
+.outside-ui{position:absolute;inset:0}
+.outside-ui .scene-return{position:absolute;left:3%;top:4%}
+.outside-ui .cg-hotspot{position:absolute;left:36%;top:26%;width:14%;height:24%;border:0;background:transparent;border-radius:1rem}
+.outside-ui .gather-count{position:absolute;right:4%;top:5%;font-size:clamp(10px,1.5cqw,20px)}
+.outside-ui .scene-caption{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(90%,550px);text-align:center;background:#fff2dded;border:2px solid #b87555;border-radius:.9rem;padding:.45em .75em;font-size:clamp(11px,1.5cqw,19px)}
+.scene-caption h2,.scene-caption p{margin:.18em 0 .45em}
+.scene-caption button{background:#a13652;color:white}
+.fishing-float{position:absolute;top:59%;left:16%;width:2.5%;aspect-ratio:1;border:2px solid #fff0cc;border-radius:100%;background:#da4760;box-shadow:0 0 0 8px #ffffff45;animation:bob .6s ease-in-out infinite alternate}
+.fishing-float.ready{background:#ffcf54;box-shadow:0 0 0 12px #ffecaa70}
+@keyframes bob{to{translate:0 -20%}}
+.flowers-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.7rem}
+.flower-cell{margin:0;padding:.45rem;border:1px solid #dbb284;border-radius:.7rem;background:#fff8e8;text-align:center}
+.flower-cell img{width:100%;height:clamp(60px,19dvh,145px);object-fit:contain}
+.stars{color:#875214;font-weight:800;letter-spacing:.04em}
+.game,.dialog{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+.game button,.dialog button,.dialog h1,.dialog h2{font-family:inherit}
+.day-board{position:absolute;z-index:5;left:50%;top:4.4%;transform:translateX(-50%);width:11.2%;height:6.2%;border:0;border-radius:.45rem;background:transparent;color:#7f261c;font:900 clamp(10px,2.15cqw,30px)/1 "KaiTi","Microsoft YaHei",serif;white-space:nowrap}
+.day-meta{position:absolute;z-index:4;left:50%;top:13%;transform:translateX(-50%);margin:0;padding:.2em .65em;border-radius:1rem;background:#fff0d7f7;font-size:clamp(8px,1.2cqw,17px);white-space:nowrap}
+.day-start{position:absolute;z-index:5;left:50%;top:19%;transform:translateX(-50%);background:#9c3b4d;color:white;font-size:clamp(9px,1.3cqw,18px)}
+.shopkeeper,.outdoor-hero{position:absolute;pointer-events:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 3px #71382b42)}
+.shopkeeper{left:20.6%;top:22%;height:36%;width:12%;z-index:1}
+.counter-front{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:2;clip-path:polygon(30.3% 35.35%,35.75% 35.35%,35.4% 51%,32.15% 74.3%,19.45% 74.3%,19.45% 58.35%)}
+.kitchen-hero{width:2.8rem;height:2.8rem;object-fit:cover;object-position:center top;border:1px solid #c68d6d;border-radius:50%;background:#f6d8bc}
+.outdoor-hero{right:18%;bottom:12%;width:19%;height:60%;z-index:1}
+.yard-ui button,.outside-ui .scene-caption,.outside-ui .scene-return,.outfit-nav{z-index:3}
+.outdoor-hero[data-motion="fish"]{right:auto;left:36%;height:49%;bottom:24%}
+.outdoor-hero[data-motion="pick"]{right:16%;height:73%;bottom:9%}
+.outdoor-hero[data-motion="dig"]{right:6%;height:52%;bottom:11%}
+.clothes-buy{aspect-ratio:1672/804}
+.clothes-buy #clothesBuyArt,.clothes-buy #clothesBuyUi{height:117%}
+.buy-choice{overflow:hidden}
+.buy-choice img{left:1.5%;top:1%;width:97%;height:84%;object-fit:cover;object-position:center;scale:1.5}
+.buy-choice .ownership{bottom:11%;width:auto;left:50%;transform:translateX(-50%);background:#fff0cc;border:1px solid #a65f36;border-radius:1em;padding:.1em .5em;white-space:nowrap;font-size:1.15cqw;color:#733822}
+.buy-date{position:absolute;left:3.5%;top:5.4%;width:9%;text-align:center;font-weight:800;font-size:1.3cqw;color:#73291f;white-space:nowrap}
+.clothes-buy .outfit-nav{bottom:auto;top:16.6%;left:15%}
+.clothes-buy .clothes-announcement{bottom:auto;top:18%;right:4%;background:#fff0d8;border-radius:1em;padding:.22em .6em}
+.clothes-buy .clothes-announcement:empty{display:none}
+.purchase-outfit button:disabled{box-shadow:0 3px 0 #87422c;border:2px solid #c97b51;background:linear-gradient(#fff3d5,#eac590);color:#672c26;font-weight:800}
+.inventory-dialog .ingredient-card.fresh-tile{border:3px ridge #dd955a}
+.empty-shelf{border:4px ridge #d68a4e;background:linear-gradient(0deg,#9d502f 0 6%,#e8a369 7% 12%,transparent 13%),repeating-linear-gradient(90deg,#a14e2d 0 15%,#ad5730 16% 32%)}
+.fresh-tile .ingredient-count,.fresh-tile strong{background:linear-gradient(#fff4d8,#ffdfac);box-shadow:0 2px 0 #814622;border:1px solid #ba7650;padding:.08em .45em}
+.ingredient-art .produce-art{inset:0;width:100%;height:100%;object-fit:cover}
+.inventory-dialog{width:min(95vw,950px)}
+.inventory-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;margin-top:.8rem}
+.ingredient-shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:.35rem;padding:.5rem;max-height:min(52dvh,330px);overflow:auto;scrollbar-color:#a05e37 #f5ce9c;background:#ac643a;border:.35rem solid #894826;border-radius:.9rem;scroll-snap-type:y proximity}
+.inventory-dialog .ingredient-card{padding:.35rem;border:1px solid #ecc28d;border-bottom:4px solid #df9d64;border-radius:.45rem;background:linear-gradient(#e1a66e,#f6d8ad);box-shadow:none;min-width:0;scroll-snap-align:start;display:grid;gap:.15rem;justify-items:center}
+.ingredient-card[aria-pressed="true"]{outline:2px solid #ffe49a;outline-offset:-3px;background:#ffe1a3}
+.ingredient-count{background:#fff3d8;border:1px solid #bb784e;border-radius:1em;padding:.08em .6em;font-size:.82em}
+.ingredient-art{position:relative;display:block;width:100%;aspect-ratio:1.55;overflow:hidden;border-radius:.35rem;background:#f6c89c}
+.ingredient-art img{position:absolute;max-width:none}
+.ingredient-symbol{display:grid;place-items:center;height:100%;font-size:2.3em}
+.ingredient-detail{border:2px solid #d58d84;border-radius:1rem;padding:.75rem;background:#fff5e4}
+.ingredient-detail h3{margin:0}
+.ingredient-detail .ingredient-art{max-width:190px;margin:.4rem auto}
+.ingredient-detail dl,.ledger-stats{display:grid;grid-template-columns:max-content 1fr;gap:.38rem .65rem;margin:.55rem 0}
+dd{margin:0}
+.recipe-card{display:grid;justify-items:center;gap:.3rem}
+.recipe-card img{width:100px;height:86px;object-fit:contain}
+#menu{width:min(94vw,670px)}
+#menuItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin-top:.4rem}
+#menuItems button{margin:0;padding:.4rem .15rem}
+.recipe-card img{width:min(100%,100px);height:clamp(38px,11vw,82px)}
+.recipe-card small{font-size:.77em}
+.recipe-board{display:grid;grid-template-columns:minmax(75px,1fr) minmax(0,2fr);align-items:center;gap:.7rem;padding:1rem;margin-top:.7rem;background:linear-gradient(#edbb89,#f8dbad);border:1px solid #bc855b;border-radius:.8rem}
+#recipeProp{width:100%;height:clamp(70px,19vw,140px);object-fit:contain;filter:drop-shadow(0 4px 3px #7a4a3b63)}
+#recipeWork button{touch-action:manipulation}
+#recipeWork input{width:100%;accent-color:#a13652}
+.order{background:var(--customer-frame) center/100% 100% no-repeat;border:0;box-shadow:none;width:clamp(165px,25cqw,345px);max-width:none;min-height:clamp(68px,10.7cqw,149px);padding:clamp(12px,1.6cqw,23px) clamp(13px,2.8cqw,40px);align-items:center}
+.order::after{display:none}
+#serve:disabled{opacity:.58}
+.recipe-preview{width:clamp(42px,8vw,84px);height:clamp(32px,6vw,62px);object-fit:contain}
+.recipe-station{position:relative;touch-action:none;min-height:145px;width:100%;overflow:hidden;border:2px solid #ad7653;border-radius:.75rem;background:#f1c698;display:grid;place-items:center;user-select:none}
+.recipe-station img{position:absolute;width:61%;height:85%;object-fit:contain;pointer-events:none}
+.recipe-station .green-dough{filter:grayscale(1) sepia(1) saturate(2.35) hue-rotate(38deg) brightness(.88)}
+.recipe-station .moving-tool{width:28%;height:52%;left:4%;top:26%;z-index:2}
+.recipe-station .track-guide{position:absolute;inset:14% 26%;border:2px dashed #a85c54;border-radius:50%;pointer-events:none}
+.recipe-station[data-gesture=roll] .track-guide,.recipe-station[data-gesture=slice] .track-guide{inset:40% 13%;border:0;border-top:3px dashed #a85c54;border-radius:0}
+.recipe-station[data-gesture=slice] .track-guide{rotate:90deg}
+.recipe-pestle img{width:92px;height:68px;object-fit:contain;display:block;margin:auto}
+.recipe-meter{width:100%;accent-color:#a13652}
+.cooking-dialog{isolation:isolate;background:#fff0d8 var(--cooking-frame) center/100% 100% no-repeat;border:1px solid #bc8659;padding:clamp(18px,3.2vw,34px)}
+.cooking-dialog header{display:grid;grid-template-columns:1fr auto 1fr;gap:.35rem;align-items:center}
+.cooking-dialog header button{justify-self:end}
+.cooking-dialog header h2{text-align:center}
+.cooking-dialog .recipe-board{gap:.6rem;margin:.65rem 0;padding:0 clamp(8px,2vw,22px)}
+.cooking-dialog .recipe-station{min-height:0;height:100%;border:0;background:transparent}
+.recipe-board #recipeWork{height:86%;min-height:0;display:grid;place-items:center;align-content:center;gap:.35rem}
+.recipe-board #recipeWork:has(.recipe-station){grid-template-rows:minmax(0,1fr) auto}
+.recipe-board #recipeWork .quality-track,.recipe-board .recipe-meter{width:92%;max-width:450px}
+.recipe-board #recipeWork .recipe-pestle{background:transparent;border:0;box-shadow:none;margin:0;padding:.2rem}
+.recipe-board #recipeWork .recipe-pestle img{width:clamp(115px,32vw,275px);height:clamp(85px,24vh,195px)}
+.recipe-board #recipeWork .recipe-pestle span{color:#713725;font-weight:800}
+#recipeAction{display:flex;gap:.25rem;justify-content:flex-end;flex-wrap:wrap}
+#recipeAction:empty{display:none}
+.recipe-footer-info{display:flex;align-items:center;gap:.35rem}
+#recipePreview{width:2.6rem;height:2.6rem;object-fit:contain}
+.recipe-details{margin:.65rem 0;padding:.75rem;border:1px solid #cb9270;border-radius:.7rem;background:#fff8e9}
+.recipe-details h3{margin:0}
+.inventory-dialog{width:min(100vw,177.77dvh,1280px);max-width:none;max-height:none;aspect-ratio:16/9;padding:0;border:0;border-radius:0;overflow:hidden;background:var(--inventory-art) center/100% 100% no-repeat;container-type:inline-size}
+.inventory-dialog h2{position:absolute;left:45%;top:5%;font-size:2.55cqw}
+.inventory-dialog #closeInventory{position:absolute;left:3.5%;top:16.3%;width:9%;height:7%;padding:0;background:transparent;border:0;box-shadow:none}
+.inventory-dialog #closeInventory span{position:absolute;left:33%;right:5%;top:50%;transform:translateY(-50%);color:#722e28;font-size:1.48cqw;font-weight:800;white-space:nowrap}
+.inventory-dialog #inventoryHint{position:absolute;left:14%;top:12.5%;margin:0;padding:.2em .5em;border-radius:.45em;background:#fff1db;color:#622f24;font-size:1.4cqw}
+.inventory-dialog .ingredient-shelves{position:absolute;left:11.7%;top:27.7%;width:55%;height:52.5%;padding:0;border:0;border-radius:0;gap:0;max-height:none;grid-auto-rows:50%;background:#a4522d;scrollbar-width:none;overscroll-behavior:contain}
+.inventory-dialog .ingredient-card{margin:0;position:relative;display:block;border-radius:0;border:0;padding:0;background:#b46d46;color:#622b22;box-shadow:none;font-size:1.65cqw;isolation:isolate}
+.ingredient-card .ingredient-art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;z-index:-1}
+.inventory-dialog .ingredient-card[aria-pressed=true]{outline:2px solid #fff4a2;outline-offset:-4px;z-index:1}
+.ingredient-card .ingredient-count,.ingredient-card strong{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:0;border:0;background:#ffefcd;border-radius:.7em}
+.ingredient-card .ingredient-count{top:6.3%;min-width:37%;font-size:.86em}
+.ingredient-card strong{bottom:3.4%;min-width:33%}
+.ingredient-card:not(.illustrated) .ingredient-art{height:63%;top:18%;background:linear-gradient(110deg,#94502f,#be7447);color:#fff3d4}
+.ingredient-card:not(.illustrated){background:linear-gradient(#a4532d,#d68d55);border:4px ridge #d68950}
+.inventory-layout{display:contents}
+.inventory-dialog .ingredient-detail{position:absolute;inset:0;pointer-events:none;padding:0;border:0;background:transparent}
+.inventory-dialog .ingredient-detail h3{position:absolute;left:74%;top:28%;width:14.1%;text-align:center;color:#722e28;font-size:2.2cqw}
+.inventory-dialog .ingredient-detail .ingredient-art{position:absolute;left:69.5%;top:35.5%;width:17.2%;height:19.5%;margin:0;max-width:none;background:#fff0d6;border:1px solid #e7bd93}
+.inventory-dialog .ingredient-detail dl{position:absolute;left:70%;top:56.1%;width:15%;gap:.38em .3em;margin:0;padding:.42em;background:#fff0d6;border-radius:.6em;font-size:1.13cqw;line-height:1.25}
+.inventory-dialog .ingredient-detail dd{overflow-wrap:anywhere}
+.inventory-dialog .ingredient-detail button{pointer-events:auto;position:absolute;left:72%;top:71.1%;width:12.5%;height:7.8%;padding:0;border:0;background:transparent;box-shadow:none;font-size:1.27cqw;line-height:1.12;color:#fff}
+.ingredient-detail button span{display:block;font-size:.86em;font-weight:650;white-space:nowrap}
+.inventory-dialog #purchaseMessage{position:absolute;left:70%;top:79.7%;margin:0;font-size:1.04cqw;background:#fff0d6;border-radius:.4em}
+.inventory-scroll{position:absolute;left:60%;top:81.3%;display:flex;gap:.35em}
+.inventory-dialog .inventory-scroll button{margin:0;padding:.05em .45em;font-size:1.45cqw}
+.inventory-nav{position:absolute;inset:auto 0 1% 0;height:12.5%}
+.inventory-dialog .inventory-nav button{position:absolute;margin:0;height:100%;width:23%;border:0;background:transparent;box-shadow:none;padding:0 0 0 7.5%;font-size:1.7cqw;color:#762a28}
+.inventory-nav button:nth-child(1){left:6%}.inventory-nav button:nth-child(2){left:29%}.inventory-nav button:nth-child(3){left:51%}.inventory-nav button:nth-child(4){left:74%}
+.inventory-money{position:absolute;left:19.2%;top:5.1%;width:8%;text-align:center;font-size:1.55cqw}
+.inventory-dialog button.inventory-utility{position:absolute;top:2%;width:6.6%;height:10%;padding:0;margin:0;border:0;background:transparent;box-shadow:none}
+#inventorySound{left:85%}#inventorySettings{left:92%}
+.inventory-date{position:absolute;z-index:2;left:3.4%;top:5%;width:8.4%;font-size:1.42cqw;line-height:1.2;color:#722e28;text-align:center;white-space:nowrap}
+.game{container-type:inline-size}
+.clothes-ui{position:absolute;inset:0}
+.clothes-link{position:absolute;left:3%;top:25%;width:21%;height:57%;border:0;background:transparent;border-radius:1rem}
+.clothes-link.right{left:66%;width:31%;top:14%;height:69%}
+.clothes-link span{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.clothes-back,.clothes-chip{position:absolute;z-index:2;font-size:clamp(9px,1.5cqw,19px);padding:.25em .6em}
+.clothes-back{left:3.4%;top:16.5%;width:8%;height:6%;border:0;background:transparent}
+#buyBack{padding-left:2.1%;color:#713725;font-weight:800}
+.clothes-shop .clothes-back,.fitting .clothes-back{top:3%;height:auto;width:auto;background:#fff0d7}
+.clothes-chip{left:19%;top:5%;margin:0;font-weight:750}
+.buy-grid{position:absolute;inset:28% 33.6% 17% 5.5%;display:grid;grid-template-columns:repeat(4,1fr)}
+.buy-choice{position:relative;border:0;border-radius:.55rem;background:transparent;padding:0}
+.buy-choice[aria-pressed=true]{outline:3px solid #fff0a6;outline-offset:-4px}
+.buy-choice img{position:absolute;left:7%;top:12%;width:86%;height:71%;object-fit:contain;filter:drop-shadow(0 3px 3px #60240f90)}
+.buy-choice span{position:absolute;bottom:3%;left:0;width:100%;font-size:clamp(8px,1.35cqw,19px);font-weight:800}
+.purchase-outfit{position:absolute;inset:0;pointer-events:none}
+.purchase-outfit h2{position:absolute;left:73%;top:27.3%;width:18%;margin:0;text-align:center;font-size:2.1cqw}
+.purchase-outfit img{position:absolute;left:71%;top:35%;width:22%;height:29%;object-fit:contain}
+.purchase-outfit p{position:absolute;left:72.8%;top:67%;width:19%;margin:0;text-align:center;font-size:1.55cqw;font-weight:750}
+.purchase-outfit button{pointer-events:auto;position:absolute;left:72%;top:74%;width:19%;height:8%;border:0;border-radius:3em;background:transparent;color:transparent}
+.purchase-outfit button:disabled{background:#fff0d9;color:#835448;opacity:1;font-size:1.55cqw}
+.outfit-nav{position:absolute;bottom:4.5%;left:10%;padding:.35em .85em;font-size:1.45cqw}
+.clothes-announcement{position:absolute;bottom:5%;right:9%;width:38%;text-align:right;margin:0;font-size:1.4cqw}
+[data-next-step=true]{outline:2px solid #ffe19a;outline-offset:3px;box-shadow:0 0 0 4px #813a26bd,0 0 15px #ffdc7e}
+#serve,#outsideAction{position:relative}
+button[data-next-step=true]::after{content:"▼";position:absolute;left:50%;bottom:calc(100% + 5px);z-index:8;transform:translateX(-50%);font-size:clamp(10px,1.6cqw,21px);line-height:1;color:#ffdd75;filter:drop-shadow(0 2px 1px #663328);pointer-events:none;animation:guide-bob .85s ease-in-out infinite alternate}
+@keyframes guide-bob{to{translate:0 -4px}}
+@media(prefers-reduced-motion:reduce){button[data-next-step=true]::after{animation:none}}
+.first-day-focus,.first-day-note{position:fixed;z-index:2147483647;pointer-events:none}
+.first-day-focus{box-sizing:border-box;border:3px solid #ffe198;border-radius:14px;box-shadow:0 0 0 200vmax #21110fbd,inset 0 0 14px #ffca6977}
+.first-day-note{margin:0;width:max-content;max-width:min(90vw,38rem);padding:.48rem .8rem;border:2px solid #d9a256;border-radius:12px;background:#fff1cf;color:#65331f;font-size:clamp(.78rem,1.65vw,1.06rem);font-weight:700;text-align:center;box-shadow:0 3px 12px #29150e66;transform:translateX(-50%)}
+.first-day-note::before{content:attr(data-stage);display:block;color:#95482d;font-size:.85em;margin-bottom:.2em}
+body:has(.first-day-focus:not([hidden])) [data-next-step=true]::after{display:none}
+.walkthrough{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);margin:0;padding:.28em .72em;border-radius:1em;background:#fff0d7f2;color:#68362b;text-align:center;font-size:clamp(10px,1.2cqw,17px);white-space:nowrap;pointer-events:none}
+.hero-fit{position:absolute;bottom:27%;left:32%;width:32%;height:60%;object-fit:contain;filter:drop-shadow(0 10px 6px #642b2250)}
+.fitting-panel{position:absolute;inset:13% 3.5% 25.8% 68%;padding:.8cqw;overflow:auto;font-size:1.5cqw}
+.fitting-panel h2{margin:0 0 .5em;font-size:2.1cqw}
+.fitting-panel p{margin:.4em 0}
+.fit-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5cqw}
+.fit-choices button{display:grid;justify-items:center;align-items:center;padding:.28em .15em;border:1px solid #cb9875;border-radius:.6em;background:#fff5e8;text-align:center;font-size:1.23cqw}
+.fit-choices button[aria-pressed=true]{border-color:#943e57;background:#f8d0d6}
+.fit-choices img{width:100%;height:clamp(21px,6cqw,82px);object-fit:contain}
+.fit-choices small{font-size:.82em}
+@media(max-width:650px){.game.shop{width:100vw;min-height:240px;background-size:100% 100%}.hud,.toolbar{gap:.25rem}.pill,.toolbar button,.sound{font-size:12px;padding:.38rem .52rem}.tip{bottom:19%;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.actor.walking img,.prop.movable img{animation:none}}
+.heat-control{display:block;width:calc(100% - .8rem);padding:0;cursor:pointer}.tool-control{background:transparent;color:#512b22;box-shadow:none}
+</style>
+<main id="game" class="game cover" aria-label="栗叽小铺">
+  <img id="coverArt" class="scene-art" alt="">
+  <img id="shopArt" class="scene-art" alt="" hidden>
+  <img id="mapArt" class="scene-art" alt="" hidden>
+  <img id="yardArt" class="scene-art" alt="" hidden>
+  <img id="outsideArt" class="scene-art" alt="" hidden>
+  <img id="clothesShopArt" class="scene-art" alt="" hidden>
+  <img id="clothesBuyArt" class="scene-art" alt="" hidden>
+  <img id="fittingArt" class="scene-art" alt="" hidden>
+  <img id="teaRoomArt" class="scene-art" alt="" hidden>
+  <div id="coverActions" class="cover-actions">
+    <button id="start" class="cover-start" aria-label="开店"></button>
+    <button id="coverSound" class="cover-icon" aria-label="开启声音" aria-describedby="coverSoundTip"></button>
+    <p id="coverSoundTip" class="cover-sound-tip">点喇叭开启声音</p>
+    <button id="coverHelp" class="cover-icon" aria-label="试玩说明"></button>
+  </div>
+  <div id="shopUi" hidden>
+    <img id="shopkeeper" class="shopkeeper" alt="">
+    <img id="counterFront" class="counter-front" alt="">
+    <button id="dayBoard" class="day-board"></button>
+    <p id="dayMeta" class="day-meta"></p>
+    <button id="startDay" class="pill day-start">开启游戏日</button>
+    <div class="hud">
+      <p id="moneyPill" class="pill"><span id="money"></span> 文</p>
+      <button id="shopSound" class="sound" aria-label="关闭音效">音效开</button>
+    </div>
+    <div id="actor" class="actor" hidden><img alt=""></div>
+    <div id="order" class="order" hidden><div class="order-text"><strong></strong><span id="orderLine"></span></div><button id="serve">递给街坊</button></div>
+    <button id="stockPill" class="counter-case" aria-label="打开甜品展示柜">
+      <span class="case-label">甜品柜 · <span id="stock"></span></span>
+      <span id="casePreview" class="case-preview" aria-hidden="true"></span>
+      <span class="case-foot"></span>
+    </button>
+    <button id="streetDoor" class="street-door" aria-label="出门前往江南地图"><span class="door-label">出门 · 地图</span></button>
+    <p id="hint" class="tip" role="status"></p>
+    <div class="toolbar">
+      <button id="menuButton" class="original-control" aria-label="菜谱与菜单">菜谱与菜单</button>
+      <button id="market" class="original-control">食材</button>
+      <button id="decor" class="original-control">布置</button>
+      <button id="ledger" class="original-control"><span>账本</span></button>
+    </div>
+    <button id="cook" class="pill">开始制作</button>
+    <button id="home" aria-label="设置">设置</button>
+    <button id="yardButton" class="yard-button">去后院</button>
+  </div>
+  <div id="mapUi" class="map-ui" hidden>
+    <h1 class="map-heading">江南水乡</h1>
+    <div id="destinations"></div>
+  </div>
+  <div id="yardUi" class="yard-ui" hidden>
+    <img id="yardHero" class="outdoor-hero" alt="">
+    <h1 class="map-heading">小铺后院</h1>
+    <button id="bridgeHotspot" class="yard-hit bridge-hit" aria-label="石桥，上桥钓鱼" tabindex="-1"></button>
+    <button id="treeHotspot" class="yard-hit" aria-label="桂花树，摘桂花" tabindex="-1"></button>
+    <button id="yardFishing" class="pill yard-fish">上桥钓鱼</button>
+    <button id="yardFlowers" class="pill yard-flowers">摘桂花</button>
+    <button id="yardReturn" class="pill">← 回小铺</button>
+    <p id="yardGuide" class="walkthrough" hidden>点「摘桂花」或「上桥钓鱼」，任选一项完成今天的采集。</p>
+  </div>
+  <div id="teaRoomUi" class="tea-ui" hidden>
+    <h1 class="tea-heading">茶铺</h1><button id="teaToMap" class="pill tea-return">回地图</button>
+    <button id="openTeaCabinet" class="tea-door"><span class="pill">购买茶叶</span></button>
+    <button id="openDiancha" class="tea-door right"><span class="pill">体验点茶</span></button>
+    <p class="walkthrough">左边选购茶叶，右边体验点茶</p>
+  </div>
+  <div id="teaCabinetUi" class="tea-ui" hidden>
+    <h1 class="tea-heading">茶叶柜</h1><button id="teaCabinetBack" class="pill tea-return">回茶铺</button>
+    <p id="teaBalance" class="pill tea-balance"></p><p id="teaStatus" class="tea-status" role="status"></p>
+    <div class="tea-display">
+      <div id="teaTiles" class="tea-shelf" aria-label="茶叶选购"></div>
+      <section id="teaDetails" class="tea-details" aria-label="茶叶详情" hidden>
+        <h2 id="teaName"></h2><img id="teaPortrait" alt=""><p id="teaType"></p><p id="teaDescription"></p><button id="buyTea" class="pill"></button>
+      </section>
+    </div>
+  </div>
+  <div id="dianchaUi" class="tea-ui" hidden>
+    <iframe id="dianchaFrame" title="点茶体验" sandbox="allow-scripts"></iframe>
+    <button id="dianchaExit" class="pill tea-return">回茶铺</button>
+  </div>
+  <div id="outsideUi" class="outside-ui" hidden>
+    <img id="outsideHero" class="outdoor-hero" alt="" hidden>
+    <button id="outsideReturn" class="pill scene-return">返回</button>
+    <button id="gatherHotspot" class="cg-hotspot" aria-label="点击桂花开始采摘" tabindex="-1" hidden></button>
+    <span id="gatherCount" class="gather-count" hidden></span>
+    <span id="fishingFloat" class="fishing-float" aria-hidden="true" hidden></span>
+    <section class="scene-caption"><h2 id="outsideTitle"></h2><p id="outsideText" role="status"></p><button id="outsideAction" class="pill"></button></section>
+  </div>
+  <div id="clothesShopUi" class="clothes-ui" hidden>
+    <button id="clothesMap" class="pill clothes-back">← 回地图</button>
+    <button id="enterFitting" class="clothes-link"><span class="pill">试衣间</span></button>
+    <button id="enterOutfitBuy" class="clothes-link right"><span class="pill">购买衣服</span></button>
+    <p class="walkthrough">右边买衣服，再去左边试穿</p>
+  </div>
+  <div id="clothesBuyUi" class="clothes-ui" hidden>
+    <strong id="buyDate" class="buy-date"></strong>
+    <button id="buyBack" class="clothes-back" aria-label="返回服装铺">返回</button>
+    <p id="clothesCoins" class="clothes-chip"></p>
+    <div id="buyOutfitChoices" class="buy-grid"></div>
+    <section class="purchase-outfit" aria-label="衣服详情"><h2 id="outfitName"></h2><img id="outfitItem" alt=""><p id="outfitPrice"></p><button id="confirmOutfitBuy">购买</button></section>
+    <p id="outfitPurchaseMessage" class="clothes-announcement" role="status"></p>
+  </div>
+  <div id="fittingUi" class="clothes-ui" hidden>
+    <button id="fitBack" class="pill clothes-back">← 回服装铺</button>
+    <img id="fittingHero" class="hero-fit" alt="">
+    <section class="fitting-panel"><h2>栗叽的衣柜</h2><div id="fitChoices" class="fit-choices"></div><p id="wornLabel" role="status"></p></section>
+  </div>
+</main>
+<dialog id="kitchen" class="dialog cooking-dialog" aria-labelledby="kitchenTitle">
+  <header><img id="kitchenHero" class="kitchen-hero" alt=""><h2 id="kitchenTitle">栗蓉桃包</h2><button id="closeKitchen">回小铺</button></header>
+  <p id="instruction" role="status"></p>
+  <div class="board" id="board">
+    <div id="dropMark"></div>
+    <button id="dough" class="prop" aria-label="面团"><img alt=""></button>
+    <button id="paste" class="prop" aria-label="栗蓉"><img alt=""></button>
+    <div id="basket" class="prop"><img alt=""></div>
+    <div id="lid" class="prop" hidden><img alt=""></div>
+    <div id="steam" class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+  <div id="timing" hidden>
+    <div class="quality-track" aria-hidden="true"><span id="needle"></span></div>
+    <div class="quality-legend"><span>粉红 · 失败</span><span>浅黄 · 普通</span><span>金色 · 美味</span></div>
+  </div>
+  <footer><span id="stepLabel"></span><button id="stopPeachHeat" class="primary" type="button" hidden>停火出锅</button></footer>
+</dialog>
+<dialog id="settlement" class="dialog settlement" aria-labelledby="settlementTitle">
+  <header><h2 id="settlementTitle">出锅结算</h2></header>
+  <span id="qualityBadge" class="quality-badge"></span>
+  <div class="result-food"><img id="resultFood" alt=""></div>
+  <p id="resultSummary"></p>
+  <footer><button id="gatherAfterCooking" hidden>去后院摘桂花</button><button id="finishCooking" class="primary">回小铺</button></footer>
+</dialog>
+<dialog id="displayCase" class="dialog" aria-labelledby="caseTitle">
+  <header><h2 id="caseTitle">甜品展示柜</h2><button data-close>回小铺</button></header>
+  <p id="caseCount"></p>
+  <div id="shelves" class="shelves"></div>
+</dialog>
+<dialog id="menu" class="dialog mini" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">小铺菜单</h2><button data-close>返回</button></header>
+  <div id="menuItems"></div>
+  <section id="recipeDetails" class="recipe-details" hidden></section>
+</dialog>
+<dialog id="inventory" class="dialog inventory-dialog" aria-labelledby="inventoryTitle">
+  <strong id="inventoryDate" class="inventory-date"></strong>
+  <strong id="inventoryMoney" class="inventory-money"></strong>
+  <button id="inventorySound" class="inventory-utility" aria-label="切换音效"></button>
+  <button id="inventorySettings" class="inventory-utility" aria-label="设置"></button>
+  <header><h2 id="inventoryTitle">食材货架</h2><button id="closeInventory" aria-label="返回小铺"><span>返回</span></button></header>
+  <p id="inventoryHint"></p>
+  <div class="inventory-layout">
+    <div id="ingredientShelves" class="ingredient-shelves" aria-label="食材清单，可上下滑动" tabindex="0"></div>
+    <section id="ingredientDetail" class="ingredient-detail"></section>
+  </div>
+  <p id="purchaseMessage" role="status"></p>
+  <div class="inventory-scroll"><button id="shelfUp" aria-label="向上翻看食材">↑</button><button id="shelfDown" aria-label="向下翻看食材">↓</button></div>
+  <nav class="inventory-nav" aria-label="小铺导航"><button data-target="menuButton">菜谱</button><button aria-current="page">食材</button><button data-target="decor">布置</button><button data-target="ledger">账本</button></nav>
+</dialog>
+<dialog id="flowerGallery" class="dialog" aria-labelledby="flowerGalleryTitle">
+  <header><h2 id="flowerGalleryTitle">花铺 · 花卉图鉴</h2><button id="closeFlowerGallery">回地图</button></header>
+  <div id="flowerCards" class="flowers-grid"></div>
+</dialog>
+<dialog id="daySummary" class="dialog mini" aria-labelledby="daySummaryTitle">
+  <h2 id="daySummaryTitle"></h2>
+  <dl id="daySummaryStats" class="ledger-stats"></dl>
+  <footer><button id="finishDay" class="primary">结束今天</button></footer>
+</dialog>
+<dialog id="recipeKitchen" class="dialog cooking-dialog" aria-labelledby="recipeKitchenTitle">
+  <header><img id="recipeHero" class="kitchen-hero" alt=""><h2 id="recipeKitchenTitle"></h2><button id="leaveRecipe">回小铺</button></header>
+  <p id="recipePrompt" role="status"></p>
+  <div class="board recipe-board"><img id="recipeProp" alt=""><div id="recipeWork"></div></div>
+  <footer><span class="recipe-footer-info"><span id="recipeProgress"></span><img id="recipePreview" alt=""></span><button id="stopRecipeHeat" class="primary" type="button" hidden>关火</button></footer>
+</dialog>
+<dialog id="accountBook" class="dialog mini" aria-labelledby="accountTitle">
+  <header><h2 id="accountTitle">今日账本</h2><button id="closeLedger">回小铺</button></header>
+  <dl id="ledgerStats" class="ledger-stats"></dl>
+</dialog>
+<dialog id="info" class="dialog mini" aria-labelledby="infoTitle">
+  <h2 id="infoTitle"></h2>
+  <div id="placePreview" class="place-preview" hidden><img alt=""></div>
+  <p id="infoText"></p>
+  <footer><button id="infoClose">返回</button><button id="infoAction" class="primary" hidden></button></footer>
+</dialog>
+<script>
+const assets = {"cover": "asset-0.gif", "shop": "asset-1.webp", "tea": "asset-2.webp", "florist": "asset-3.webp", "carpenter": "asset-4.webp", "wrapper": "asset-5.webp", "paste": "asset-6.webp", "ball": "asset-7.webp", "bun": "asset-8.webp", "basket": "asset-9.webp", "lid": "asset-10.webp", "map": "asset-11.gif", "ingredientReference": "asset-12.gif", "yard": "asset-13.gif", "fisher": "asset-14.webp", "granny": "asset-15.webp", "scholar": "asset-16.webp", "peddler": "asset-17.webp", "clothesShop": "asset-18.gif", "clothesBuy": "asset-19.gif", "fitting": "asset-20.gif", "defaultPortrait": "asset-21.webp", "clothes": {"green": {"item": "asset-22.webp", "portrait": "asset-23.webp"}, "butterfly": {"item": "asset-24.webp", "portrait": "asset-25.webp"}, "rabbit": {"item": "asset-26.webp", "portrait": "asset-27.webp"}, "lantern": {"item": "asset-28.webp", "portrait": "asset-29.webp"}}, "osmanthusIntro": "asset-30.gif", "osmanthusSteps": ["asset-31.gif", "asset-32.gif", "asset-33.gif"], "lotusIntro": "asset-34.gif", "lotusSteps": ["asset-35.gif", "asset-36.gif", "asset-37.gif"], "flowers": {"\u6842\u82b1": "asset-38.webp", "\u6843\u82b1": "asset-39.webp", "\u8377\u82b1": "asset-40.webp", "\u767d\u5c71\u8336": "asset-41.webp"}, "shopRest": "asset-42.webp", "lotusCG": "asset-43.gif", "lotusFinish": ["asset-44.gif", "asset-45.gif", "asset-46.gif", "asset-47.gif"], "produce": {"flour": "asset-48.webp", "fish": "asset-49.webp", "mugwort": "asset-50.webp", "sugar": "asset-51.webp", "oil": "asset-52.webp"}, "teaRoom": "asset-53.webp", "teas": {"jin": "asset-54.webp", "longjing": "asset-55.webp", "tie": "asset-56.webp", "white": "asset-57.webp", "puer": "asset-58.webp", "jasmine": "asset-59.webp"}, "diancha": "\u003c!DOCTYPE html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n\u003ctitle>\u6817\u53fd\u5c0f\u94fa \u00b7 \u8336\u94fa\u70b9\u8336\u003c/title>\n\u003cstyle>\n/* \u8336\u94fa\u00b7\u70b9\u8336 \u2014\u2014 \u5168\u90e8\u5728\u8336\u53f0\u4e0a\u64cd\u4f5c\uff08\u65e0\u5361\u7247\uff09 */\n* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\nhtml, body {\n  margin: 0; height: 100%; background: #18211c;\n  font-family: \"Microsoft YaHei\", \"PingFang SC\", sans-serif;\n  overflow: hidden; display: flex; align-items: center; justify-content: center;\n}\n#stage {\n  container-type: inline-size;\n  --u: calc(100cqw / 1672);\n  position: relative;\n  width: min(100vw, 177.68vh);\n  aspect-ratio: 1672 / 941;\n  overflow: hidden;\n  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);\n  user-select: none; touch-action: none;\n  background: #E7DBBE;\n}\n.scene {\n  position: absolute; inset: 0;\n  background-size: 100% 100%; background-repeat: no-repeat;\n  opacity: 0; transition: opacity .3s ease;\n}\n\n/* ---------------- \u9876\u90e8\u4fe1\u606f ---------------- */\n#stepText {\n  position: absolute;\n  left: calc(32 * var(--u)); top: calc(128 * var(--u));\n  width: calc(262 * var(--u)); height: calc(54 * var(--u));\n  line-height: calc(54 * var(--u)); text-align: center;\n  font-size: calc(28 * var(--u)); font-weight: 700; color: #6E4A2E;\n  letter-spacing: calc(2 * var(--u));\n}\n#hintBar {\n  position: absolute;\n  left: calc(466 * var(--u)); top: calc(132 * var(--u));\n  width: calc(742 * var(--u)); height: calc(54 * var(--u));\n  line-height: calc(54 * var(--u)); text-align: center;\n  font-size: calc(25 * var(--u)); color: #8A6440;\n  background: rgba(255, 250, 236, .9);\n  border: calc(2 * var(--u)) solid rgba(201, 164, 106, .85);\n  border-radius: calc(27 * var(--u));\n  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(90, 60, 30, .12);\n  pointer-events: none;\n}\n\n/* ---------------- \u8fdb\u5ea6\u73af ---------------- */\n#ringSvg {\n  position: absolute;\n  opacity: 0; visibility: hidden;\n  transition: opacity .18s, visibility .18s;\n  pointer-events: none;\n  overflow: visible;\n}\n#ringSvg.on { opacity: 1; visibility: visible; }\n#ringSvg .track { fill: none; stroke: rgba(255, 250, 230, .16); stroke-width: 1.6; }\n#ringArc {\n  fill: none; stroke: rgba(255, 255, 255, .82); stroke-width: 2.6; stroke-linecap: round;\n  transform: rotate(-90deg); transform-origin: 50% 50%;\n  transition: stroke-dashoffset .06s linear;\n  filter: drop-shadow(0 0 calc(3 * var(--u)) rgba(255, 236, 190, .55));\n}\n\n/* ---------------- \u6599\uff08\u6446\u5728\u684c\u9762\u4e0a\uff09 ---------------- */\n#srcItem {\n  position: absolute;\n  width: calc(124 * var(--u)); height: calc(124 * var(--u));\n  margin-left: calc(-62 * var(--u)); margin-top: calc(-62 * var(--u));\n  cursor: grab; z-index: 6;\n  transition: opacity .15s;\n}\n#srcItem:active { transform: scale(1.05); }\n#srcLabel {\n  position: absolute; z-index: 6;\n  margin-left: calc(-62 * var(--u));\n  width: calc(124 * var(--u)); text-align: center;\n  font-size: calc(22 * var(--u)); color: #7B4A2A;\n  text-shadow: 0 0 calc(6 * var(--u)) rgba(255, 248, 232, .9);\n  pointer-events: none;\n}\n\n/* \u6599\u4ef6\u5f62\u72b6 */\n.item.cake {\n  background: radial-gradient(circle at 34% 30%, #8A5C33, #5E3A20);\n  border-radius: 50%;\n  box-shadow: inset 0 0 0 calc(7 * var(--u)) rgba(217, 160, 91, .35),\n              0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(60, 30, 12, .45);\n}\n.item.cake::after {\n  content: ''; position: absolute; inset: 28%;\n  border-radius: 50%; border: calc(4 * var(--u)) solid rgba(217, 160, 91, .55);\n}\n.item.powder {\n  background: radial-gradient(ellipse at 50% 70%, #D9DDA9 0%, #AEB67C 62%, rgba(174, 182, 124, 0) 100%);\n  border-radius: 50% 50% 46% 46%;\n  filter: drop-shadow(0 calc(6 * var(--u)) calc(10 * var(--u)) rgba(60, 40, 12, .35));\n}\n.item.pot {\n  background: linear-gradient(#D9A162, #A96A32);\n  border-radius: 46% 46% 40% 40% / 56% 56% 38% 38%;\n  box-shadow: inset calc(-8 * var(--u)) 0 calc(12 * var(--u)) rgba(90, 50, 20, .35),\n              0 calc(8 * var(--u)) calc(12 * var(--u)) rgba(60, 30, 12, .45);\n}\n.item.pot::after {\n  content: ''; position: absolute; right: calc(-30 * var(--u)); top: calc(34 * var(--u));\n  width: calc(40 * var(--u)); height: calc(10 * var(--u));\n  background: linear-gradient(#C98A4B, #8A5526);\n  border-radius: calc(6 * var(--u)); transform: rotate(-14deg);\n}\n.item.whisk { background: transparent; }\n.item.whisk::before {\n  content: ''; position: absolute; left: 50%; bottom: 0;\n  width: calc(12 * var(--u)); height: 46%;\n  transform: translateX(-50%);\n  background: linear-gradient(#EFDFB4, #B98F52);\n  border-radius: calc(4 * var(--u));\n}\n.item.whisk::after {\n  content: ''; position: absolute; left: 50%; bottom: 38%;\n  width: 100%; height: 64%;\n  transform: translateX(-50%);\n  background: linear-gradient(#F7EBCB, #CDAC74);\n  clip-path: polygon(50% 100%, 94% 8%, 78% 2%, 22% 2%, 6% 8%);\n  filter: drop-shadow(0 calc(4 * var(--u)) calc(8 * var(--u)) rgba(60, 40, 12, .35));\n}\n\n/* \u62d6\u62fd\u66ff\u8eab\uff1afixed \u8ddf\u968f\u6307\u9488\uff0c\u4e0d\u505a\u4efb\u4f55\u6362\u7b97 */\n#dragGhost {\n  position: fixed; left: -999px; top: -999px;\n  width: calc(124 * var(--u)); height: calc(124 * var(--u));\n  pointer-events: none; z-index: 50;\n}\n#dragGhost.on {\n  transform: translate(-50%, -50%) scale(1.08);\n  filter: drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgba(50, 25, 8, .45));\n}\n\n/* ---------------- \u4e0b\u4e00\u6b65 ---------------- */\n#btnNext {\n  position: absolute;\n  left: calc(1352 * var(--u)); top: calc(700 * var(--u));\n  width: calc(276 * var(--u)); height: calc(80 * var(--u));\n  border: none; border-radius: calc(26 * var(--u));\n  background: linear-gradient(#FFE1EA, #FFC2D4);\n  box-shadow: inset 0 0 0 calc(4 * var(--u)) #F0779C,\n              0 calc(8 * var(--u)) calc(16 * var(--u)) rgba(80, 30, 20, .3);\n  color: #B42B58; font-size: calc(32 * var(--u)); font-weight: 700;\n  font-family: inherit; cursor: pointer; z-index: 8;\n  transition: transform .12s, opacity .2s, filter .2s;\n}\n#btnNext:active { transform: translateY(calc(2 * var(--u))) scale(.985); }\n#btnNext:disabled { opacity: .72; filter: saturate(.6); cursor: default; }\n\n/* \u9759\u97f3 */\n#muteBtn {\n  position: absolute;\n  left: calc(1600 * var(--u)); top: calc(196 * var(--u));\n  width: calc(56 * var(--u)); height: calc(56 * var(--u));\n  border-radius: 50%; border: calc(2 * var(--u)) solid #D9A97A;\n  background: rgba(255, 248, 232, .9); color: #A2703F;\n  font-size: calc(26 * var(--u)); line-height: 1; cursor: pointer; z-index: 8;\n}\n\n/* ---------------- \u7ed3\u7b97 ---------------- */\n#result {\n  position: absolute; left: 50%; top: 50%;\n  width: calc(780 * var(--u));\n  transform: translate(-50%, -50%) scale(.96);\n  background: linear-gradient(#FEF8EA, #F2E3C3);\n  border: calc(6 * var(--u)) solid #D9A97A;\n  border-radius: calc(28 * var(--u));\n  padding: calc(26 * var(--u)) calc(30 * var(--u));\n  text-align: center;\n  box-shadow: 0 calc(20 * var(--u)) calc(50 * var(--u)) rgba(40, 24, 10, .5);\n  opacity: 0; visibility: hidden; pointer-events: none;\n  transition: opacity .24s, transform .24s, visibility .24s;\n  z-index: 20;\n}\n#result.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }\n.rTitle { font-size: calc(36 * var(--u)); font-weight: 700; color: #7B3A2A; }\n.rStars { margin: calc(10 * var(--u)) 0 calc(4 * var(--u)); }\n.rStars .st { font-size: calc(46 * var(--u)); color: #E0CDA4; margin: 0 calc(4 * var(--u)); }\n.rStars .st.on { color: #FFC24A; text-shadow: 0 calc(3 * var(--u)) calc(6 * var(--u)) rgba(230, 150, 40, .45); }\n.rScore { font-size: calc(26 * var(--u)); font-weight: 700; color: #6E4A2E; }\n.rComment { font-size: calc(20 * var(--u)); color: #9A7350; margin-top: calc(6 * var(--u)); }\n.rDetail { font-size: calc(17 * var(--u)); color: #B08A66; margin-top: calc(4 * var(--u)); }\n.rBtn {\n  margin-top: calc(18 * var(--u));\n  min-width: calc(240 * var(--u)); height: calc(70 * var(--u));\n  border: none; border-radius: calc(22 * var(--u));\n  background: linear-gradient(#FFE1EA, #FFC2D4);\n  box-shadow: inset 0 0 0 calc(3 * var(--u)) #F0779C;\n  color: #B42B58; font-size: calc(28 * var(--u)); font-weight: 700;\n  font-family: inherit; cursor: pointer;\n}\n\n/* ---------------- \u63d0\u793a\u6761 ---------------- */\n#toast {\n  position: absolute; left: 50%; bottom: calc(150 * var(--u));\n  transform: translateX(-50%) translateY(calc(10 * var(--u)));\n  padding: calc(10 * var(--u)) calc(26 * var(--u));\n  background: rgba(78, 48, 28, .9); color: #FFF6E4;\n  font-size: calc(22 * var(--u)); border-radius: calc(22 * var(--u));\n  opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 40;\n}\n#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }\n\n/* \u76ee\u6807\u9ad8\u5149\uff1a\u63d0\u793a\u201c\u628a\u6599\u653e\u8fd9\u91cc\u201d */\n#glowSpot {\n  position: absolute;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, rgba(255, 248, 214, .55), rgba(255, 240, 190, .22) 58%, rgba(255, 240, 190, 0));\n  pointer-events: none; z-index: 5;\n  opacity: 0; transition: opacity .25s;\n  animation: pulse 1.6s ease-in-out infinite;\n}\n#glowSpot.on { opacity: 1; }\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.06); }\n}\n\n/* \u64cd\u4f5c\u7684\u624b\uff1a\u8ddf\u7740\u6307\u9488\uff0c\u50cf\u4eba\u7269\u5728\u52a8 */\n#hand {\n  position: fixed; left: -999px; top: -999px;\n  width: calc(96 * var(--u)); height: calc(96 * var(--u));\n  margin-left: calc(-20 * var(--u)); margin-top: calc(-30 * var(--u));\n  pointer-events: none; z-index: 45;\n  opacity: 0; transition: opacity .12s;\n  background:\n    radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .96), rgba(255, 252, 244, .88) 46%, rgba(244, 232, 210, .55) 70%, rgba(244, 232, 210, 0) 74%);\n  border-radius: 48% 52% 54% 46% / 52% 48% 52% 48%;\n  box-shadow: 0 calc(6 * var(--u)) calc(12 * var(--u)) rgba(70, 40, 15, .22);\n}\n#hand.on { opacity: .9; }\n\n#teaStepTitle{position:absolute;z-index:4;left:29%;top:4.1%;width:42%;margin:0;text-align:center;color:#713b29;font-size:clamp(12px,2.7cqw,44px);line-height:1.1;pointer-events:none}\n    #hintBar{z-index:4;top:14.3%;height:auto;min-height:6%;font-size:clamp(10px,1.85cqw,30px);font-weight:700;line-height:1.25;padding:.38em .55em;white-space:normal}\n    .tea-hero-layer{position:absolute;z-index:1;pointer-events:none;left:9%;top:16%;width:26%;height:41%;overflow:hidden}\n    .tea-hero-layer img{width:100%;height:177%;object-fit:contain;object-position:center top;display:block}\n    #teaAssist[hidden]{display:none}\n    #teaAssist:focus-visible{outline:3px solid #f4c35e;outline-offset:3px}\n    \u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv id=\"stage\">\n  \u003cdiv id=\"sceneA\" class=\"scene\">\u003c/div>\n  \u003cdiv id=\"sceneB\" class=\"scene\">\u003c/div>\n  \u003cdiv class=\"tea-hero-layer\">\u003cimg src=\"__TEA_HERO__\" alt=\"\">\u003c/div>\n  \u003ch1 id=\"teaStepTitle\">\u70b9\u8336 \u00b7 \u78be\u8336\u003c/h1>\n\n  \u003c!-- \u9876\u90e8\uff1a\u8fdb\u5ea6 + \u63d0\u793a\uff08\u843d\u5728 CG \u7684\u7a7a\u767d\u6570\u503c\u6846/\u724c\u533e\u91cc\uff09 -->\n  \u003cdiv id=\"stepText\">1 / 4\u003c/div>\n  \u003cdiv id=\"hintBar\">\u628a\u8336\u997c\u62d6\u5230\u8336\u78be\u4e0a\u003c/div>\n\n  \u003c!-- \u8fdb\u5ea6\u73af\uff1a\u76f4\u63a5\u5957\u5728\u8336\u5668\u4e0a -->\n  \u003csvg id=\"ringSvg\" viewBox=\"0 0 100 100\">\n    \u003ccircle class=\"track\" cx=\"50\" cy=\"50\" r=\"46\">\u003c/circle>\n    \u003ccircle id=\"ringArc\" cx=\"50\" cy=\"50\" r=\"46\">\u003c/circle>\n  \u003c/svg>\n\n  \u003c!-- \u684c\u4e0a\u7684\u6599\uff08\u53ef\u62d6\uff09 -->\n  \u003cdiv id=\"srcItem\" class=\"item cake\">\u003c/div>\n  \u003cdiv id=\"srcLabel\">\u56e2\u8336\u003c/div>\n\n  \u003c!-- \u76ee\u6807\u9ad8\u5149 -->\n  \u003cdiv id=\"glowSpot\">\u003c/div>\n\n  \u003c!-- \u64cd\u4f5c\u7684\u624b -->\n  \u003cdiv id=\"hand\">\u003c/div>\n\n  \u003c!-- \u62d6\u62fd\u66ff\u8eab -->\n  \u003cdiv id=\"dragGhost\" class=\"item\">\u003c/div>\n\n  \u003c!-- \u4e0b\u4e00\u6b65 -->\n  \u003cbutton id=\"btnNext\" disabled>\u4e0b\u4e00\u6b65\u003c/button>\n\n  \u003c!-- \u7ed3\u7b97 -->\n  \u003cdiv id=\"result\">\n    \u003cdiv class=\"rTitle\" id=\"rTitle\">\u70b9\u8336\u6210\u529f \u00b7 \u8336\u767e\u620f\u003c/div>\n    \u003cdiv class=\"rStars\" id=\"rStars\">\u003c/div>\n    \u003cdiv class=\"rScore\" id=\"rScore\">\u003c/div>\n    \u003cdiv class=\"rComment\" id=\"rComment\">\u003c/div>\n    \u003cdiv class=\"rDetail\" id=\"rDetail\">\u003c/div>\n    \u003cbutton id=\"btnAgain\" class=\"rBtn\">\u518d\u6765\u4e00\u76cf\u003c/button>\n  \u003c/div>\n\n  \u003cdiv id=\"toast\">\u003c/div>\n\u003c/div>\n\n\u003cscript>\nwindow.DIANCHA_DATA = {\n  'cg_01_yancha.png': 'asset-60.webp',\n  'cg_02_luocha.png': 'asset-61.webp',\n  'cg_03_tiaogao.png': 'asset-62.webp',\n  'cg_04_jifu.png': 'asset-63.webp',\n  'cg_05_chengzhan.png': 'asset-64.webp',\n  'cg_06_jiesuan.png': 'asset-65.webp'\n};\n\n\u003c/script>\n\u003cscript>\n/**\n * logic.js \u2014\u2014 \u70b9\u8336\u5c0f\u6e38\u620f\u7684\u7eaf\u8ba1\u7b97\u903b\u8f91\uff08\u53ef\u5728 Node \u91cc\u5355\u6d4b\uff0c\u4e0d\u78b0 DOM\uff09\n */\n(function (root) {\n  'use strict';\n\n  /** \u6570\u503c\u5939\u53d6 */\n  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }\n\n  /** \u5f52\u4e00\u5316\u5230 [0,360) */\n  function normAngle(a) { a = a % 360; return a \u003c 0 ? a + 360 : a; }\n\n  /** \u4e24\u4e2a\u89d2\u5ea6\u4e4b\u95f4\u7684\u6700\u77ed\u6709\u5411\u5dee\uff08-180,180]\uff09 */\n  function angleDelta(a, b) {\n    var d = normAngle(b) - normAngle(a);\n    if (d > 180) d -= 360;\n    if (d \u003c -180) d += 360;\n    return d;\n  }\n\n  /** \u6298\u7ebf\u63d2\u503c\u8bc4\u5206\uff1apoints = [[x0,y0],[x1,y1],...] \u9700\u6309 x \u5347\u5e8f */\n  function piecewise(x, points) {\n    if (x \u003c= points[0][0]) return points[0][1];\n    for (var i = 1; i \u003c points.length; i++) {\n      if (x \u003c= points[i][0]) {\n        var p0 = points[i - 1], p1 = points[i];\n        var t = (x - p0[0]) / (p1[0] - p0[0]);\n        return p0[1] + (p1[1] - p0[1]) * t;\n      }\n    }\n    return points[points.length - 1][1];\n  }\n\n  /**\n   * \u2460 \u78be\u8336\uff1a\u8f6c\u901f\u5747\u5300\u3001\u5708\u6570\u591f\u5373\u53ef\u3002\n   * @param {number} turns \u7d2f\u8ba1\u5708\u6570\n   * @param {number} seconds \u7528\u65f6\uff08\u79d2\uff09\n   */\n  function scoreGrind(turns, seconds) {\n    var s = 100;\n    s -= Math.max(0, seconds - 8) * 6;          // \u78e8\u5f97\u592a\u6162\n    s -= Math.max(0, 2.4 - turns) * 18;         // \u5708\u6570\u4e0d\u8db3\n    s -= Math.max(0, 2.0 - seconds) * 10;       // \u592a\u5feb\uff08\u6ca1\u78e8\u900f\uff09\n    return Math.round(clamp(s, 55, 100));\n  }\n\n  /**\n   * \u2461 \u7f57\u8336\uff1a\u770b\u6643\u52a8\u7684\u5e73\u5747\u8282\u594f\uff0c\u592a\u5feb\u592a\u6162\u90fd\u6263\u5206\u3002\n   * @param {number} shakes \u5de6\u53f3\u6765\u56de\u6b21\u6570\n   * @param {number} avgIntervalMs \u5e73\u5747\u6765\u56de\u95f4\u9694\n   */\n  function scoreSift(shakes, avgIntervalMs) {\n    if (!shakes) return 55;\n    var s = piecewise(avgIntervalMs, [[90, 72], [140, 92], [200, 100], [300, 96], [420, 82], [600, 66]]);\n    s -= Math.max(0, 9 - shakes) * 5;           // \u6b21\u6570\u4e0d\u8db3\n    return Math.round(clamp(s, 55, 100));\n  }\n\n  /**\n   * \u2462 \u8c03\u818f\uff1a\u6ce8\u6c34\u91cf\uff08\u6309\u4f4f\u65f6\u957f\uff09+ \u753b\u5708\u6b21\u6570\u3002\n   * @param {number} holdSec \u6ce8\u6c64\u6309\u4f4f\u65f6\u957f\n   * @param {number} stirTurns \u8c03\u818f\u5708\u6570\n   */\n  function scorePour(holdSec, stirTurns) {\n    var s = 100;\n    s -= Math.abs(holdSec - 1.2) * 40;          // \u6ce8\u6c34\u91cf\u504f\u79bb 1.2 \u79d2\n    s -= Math.max(0, 2 - stirTurns) * 16;       // \u6ca1\u8c03\u5f00\n    return Math.round(clamp(s, 55, 100));\n  }\n\n  /**\n   * \u2463 \u51fb\u62c2\uff1a\u770b\u5e73\u5747\u89d2\u901f\u5ea6\uff08\u529b\u5ea6\uff09\u4e0e\u603b\u5708\u6570\u3002\n   * @param {number} avgSpeedDeg \u5e73\u5747\u89d2\u901f\u5ea6 deg/s\n   * @param {number} totalDeg \u6709\u6548\u7d2f\u8ba1\u89d2\u5ea6\n   */\n  function scoreWhisk(avgSpeedDeg, totalDeg) {\n    var s = piecewise(avgSpeedDeg, [[40, 55], [120, 74], [240, 90], [380, 100], [600, 98], [850, 90], [1100, 78]]);\n    var need = 3 * 360;\n    s -= Math.max(0, (need - totalDeg) / need) * 25;\n    return Math.round(clamp(s, 55, 100));\n  }\n\n  /** \u7efc\u5408\u5206 */\n  function totalScore(scores) {\n    var w = [0.24, 0.22, 0.24, 0.30];\n    var sum = 0;\n    for (var i = 0; i \u003c 4; i++) sum += (scores[i] || 0) * w[i];\n    return Math.round(sum);\n  }\n\n  /** \u661f\u7ea7 */\n  function stars(score) {\n    if (score >= 92) return 3;\n    if (score >= 78) return 2;\n    return 1;\n  }\n\n  /** \u7ed3\u7b97\u8bc4\u8bed */\n  function comment(score, scores) {\n    if (score >= 94) return '\u4e73\u82b1\u54ac\u76cf\u4e0d\u6563\uff0c\u8336\u8272\u4e73\u767d\u6d6e\u7389\uff0c\u5ba2\u4eba\u62cd\u6848\u53eb\u7edd\u3002';\n    if (score >= 86) return '\u4e73\u82b1\u7ec6\u817b\uff0c\u8336\u9999\u6e05\u9ad8\uff0c\u8fd9\u4e00\u76cf\u5f88\u7a33\u3002';\n    if (score >= 78) return '\u4e73\u82b1\u7a0d\u8584\uff0c\u597d\u5728\u8336\u818f\u8c03\u5f97\u5300\uff0c\u5ba2\u4eba\u5fc3\u559c\u3002';\n    var low = 0;\n    for (var i = 1; i \u003c 4; i++) if (scores[i] \u003c scores[low]) low = i;\n    var tips = ['\u78be\u5f97\u518d\u7ec6\u4e9b\uff0c\u8336\u672b\u7c97\u4e86\u4e73\u82b1\u5c31\u4e0d\u539a\u3002', '\u7b5b\u5f97\u518d\u5feb\u4e9b\uff0c\u8336\u672b\u7ec6\u4e86\u6c64\u82b1\u624d\u767d\u3002',\n      '\u6ce8\u6c64\u522b\u592a\u591a\uff0c\u818f\u7a20\u4e86\u624d\u597d\u51fb\u62c2\u3002', '\u51fb\u62c2\u518d\u5feb\u4e9b\uff0c\u8155\u4e0a\u8981\u5e26\u98ce\u3002'];\n    return '\u8fd9\u76cf\u6709\u70b9\u6025\u3002' + tips[low];\n  }\n\n  /** \u5f52\u4e00\u5316\uff1a\u628a\u7d2f\u8ba1\u503c\u6362\u6210 0~1 \u8fdb\u5ea6 */\n  function ratio(v, target) { return clamp(v / target, 0, 1); }\n\n  var api = {\n    clamp: clamp, normAngle: normAngle, angleDelta: angleDelta, piecewise: piecewise,\n    scoreGrind: scoreGrind, scoreSift: scoreSift, scorePour: scorePour, scoreWhisk: scoreWhisk,\n    totalScore: totalScore, stars: stars, comment: comment, ratio: ratio\n  };\n\n  if (typeof module !== 'undefined' && module.exports) module.exports = api;\n  root.DianchaLogic = api;\n})(typeof window !== 'undefined' ? window : globalThis);\n\n\u003c/script>\n\u003cscript>\n/**\n * fx.js \u2014\u2014 \u56db\u6b65\u5404\u81ea\u7684\u89c6\u89c9\u53cd\u9988 + \u5408\u6210\u97f3\u6548\n * \u4e0d\u4f9d\u8d56\u56fe\u7247\uff1a\u5168\u90e8\u7528 DOM/SVG/CSS + WebAudio \u73b0\u573a\u751f\u6210\n */\n(function () {\n  'use strict';\n\n  var W = 1672, H = 941;\n  var stage, layer, ctx = null, muted = false;\n  var S = window.DianchaFX = {};\n\n  /* ------------------------------------------------------------ \u5de5\u5177 */\n  function el(tag, cls) {\n    var d = document.createElement(tag);\n    if (cls) d.className = cls;\n    return d;\n  }\n  function u() {\n    var v = getComputedStyle(stage).getPropertyValue('--u');\n    return parseFloat(v) || 0.5;\n  }\n  function px(n) { return 'calc(' + n + ' * var(--u))'; }\n\n  function css(text) {\n    var s = el('style');\n    s.textContent = text;\n    document.head.appendChild(s);\n  }\n\n  /* ------------------------------------------------------------ \u97f3\u6548 */\n  function ac() {\n    if (muted) return null;\n    if (!ctx) {\n      var C = window.AudioContext || window.webkitAudioContext;\n      if (!C) return null;\n      ctx = new C();\n    }\n    if (ctx.state === 'suspended') ctx.resume();\n    return ctx;\n  }\n\n  function noiseBuffer(sec) {\n    var c = ac(); if (!c) return null;\n    var n = Math.floor(c.sampleRate * sec);\n    var buf = c.createBuffer(1, n, c.sampleRate);\n    var d = buf.getChannelData(0);\n    for (var i = 0; i \u003c n; i++) d[i] = Math.random() * 2 - 1;\n    return buf;\n  }\n\n  /** \u4e00\u6bb5\u5e26\u6ee4\u6ce2\u7684\u566a\u58f0\uff08\u77f3\u78e8 / \u7b5b / \u6c34 / \u62c2\uff09 */\n  function burst(dur, gain, type, freq, q) {\n    var c = ac(); if (!c) return;\n    var src = c.createBufferSource();\n    src.buffer = noiseBuffer(Math.max(0.03, dur));\n    var f = c.createBiquadFilter();\n    f.type = type || 'bandpass';\n    f.frequency.value = freq || 800;\n    f.Q.value = q == null ? 1.2 : q;\n    var g = c.createGain();\n    var now = c.currentTime;\n    g.gain.setValueAtTime(0.0001, now);\n    g.gain.exponentialRampToValueAtTime(gain || 0.05, now + 0.012);\n    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);\n    src.connect(f); f.connect(g); g.connect(c.destination);\n    src.start(now); src.stop(now + dur + 0.02);\n  }\n\n  function tone(freq, dur, type, gain) {\n    var c = ac(); if (!c) return;\n    var o = c.createOscillator(), g = c.createGain();\n    o.type = type || 'sine'; o.frequency.value = freq;\n    var now = c.currentTime;\n    g.gain.setValueAtTime(gain || 0.04, now);\n    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);\n    o.connect(g); g.connect(c.destination);\n    o.start(now); o.stop(now + dur + 0.02);\n  }\n\n  /* \u6ce8\u6c34\uff1a\u6301\u7eed\u58f0 */\n  var pourNode = null;\n  function pourStart() {\n    if (pourNode || muted) return;\n    var c = ac(); if (!c) return;\n    var src = c.createBufferSource();\n    src.buffer = noiseBuffer(1.6);\n    src.loop = true;\n    var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500; f.Q.value = 0.8;\n    var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;\n    var g = c.createGain(); g.gain.value = 0.0001;\n    src.connect(hp); hp.connect(f); f.connect(g); g.connect(c.destination);\n    src.start();\n    g.gain.exponentialRampToValueAtTime(0.055, c.currentTime + 0.12);\n    pourNode = { src: src, g: g };\n  }\n  function pourStop() {\n    if (!pourNode) return;\n    var c = ac(); if (!c) return;\n    var n = pourNode; pourNode = null;\n    n.g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.16);\n    setTimeout(function () { try { n.src.stop(); } catch (e) {} }, 260);\n  }\n\n  S.mute = function (v) { muted = !!v; if (muted) pourStop(); };\n  S.sfx = {\n    grit: function (p) { burst(0.075, 0.045, 'bandpass', 380 + p * 220, 1.6); },\n    clunk: function () { tone(120, 0.09, 'square', 0.03); },\n    shh: function (p) { burst(0.11, 0.055, 'highpass', 2400 + p * 900, 0.7); },\n    pourStart: pourStart, pourStop: pourStop,\n    slosh: function () { burst(0.16, 0.05, 'bandpass', 620, 1.1); },\n    whisk: function (p) { burst(0.05, 0.035 + p * 0.03, 'bandpass', 2600 + p * 1800, 1.4); },\n    pop: function () { tone(700 + Math.random() * 400, 0.05, 'sine', 0.02); },\n    done: function (i) {\n      tone(i === 3 ? 660 : 520, 0.12, 'triangle', 0.05);\n      setTimeout(function () { tone(i === 3 ? 990 : 780, 0.16, 'triangle', 0.04); }, 100);\n    }\n  };\n\n  /* ------------------------------------------------------------ \u6837\u5f0f */\n  function injectCss() {\n    css([\n      '#fxStep{position:absolute;inset:0;pointer-events:none;z-index:6}',\n      '.fxl{position:absolute;opacity:0;transition:opacity .18s}',\n      /* \u78be\u8336\uff1a\u8f6e\u8f90\u6807\u8bb0 + \u7ec6\u5f27 */\n      '#gMark{width:' + px(16) + ';height:' + px(16) + ';margin:' + px(-8) + ' 0 0 ' + px(-8) +\n        ';border-radius:50%;background:#F6C56A;box-shadow:0 0 ' + px(10) + ' rgba(246,197,106,.9)}',\n      '#gArc{width:' + px(340) + ';height:' + px(340) + ';margin:' + px(-170) + ' 0 0 ' + px(-170) + '}',\n      '#gArc circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}',\n      /* \u8336\u672b\u5806 */\n      '#gPile{width:' + px(150) + ';height:' + px(34) + ';margin:' + px(-75) + ' 0 0 ' + px(-17) +\n        ';border-radius:50%;background:radial-gradient(closest-side,rgba(206,212,158,.95),rgba(206,212,158,0));transform:scale(.2);transform-origin:50% 50%}',\n      /* \u7f57\u8336\uff1a\u843d\u7c89\u96e8 */\n      '#rain{position:absolute;inset:0;overflow:hidden}',\n      '#rain i{position:absolute;width:' + px(3.4) + ';height:' + px(3.4) + ';border-radius:50%;background:#E4E7C4;opacity:.85;animation:fall linear forwards}',\n      '@keyframes fall{from{transform:translateY(0);opacity:.9}to{transform:translateY(' + px(150) + ');opacity:0}}',\n      /* \u7f57\u8336\uff1a\u8282\u594f\u6761 */\n      '#meter{width:' + px(300) + ';height:' + px(56) + ';margin:' + px(-150) + ' 0 0 ' + px(-28) +\n        ';display:flex;align-items:flex-end;gap:' + px(8) + '}',\n      '#meter i{flex:1;background:linear-gradient(#F7D9A0,#E0A34A);border-radius:' + px(4) + ';height:18%;transition:height .09s}',\n      /* \u8c03\u818f\uff1a\u6c34\u5c3a + \u6c34\u6d41 + \u6db2\u9762 + \u65cb\u6da1 */\n      '#gauge{width:' + px(18) + ';height:' + px(150) + ';border-radius:' + px(9) +\n        ';background:rgba(60,40,24,.45);box-shadow:inset 0 0 0 ' + px(2) + ' rgba(255,246,220,.5);overflow:hidden;transform-origin:bottom}',\n      '#gauge b{display:block;position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(#CFF0E6,#7FC6B8)}',\n      '#stream{width:' + px(12) + ';height:' + px(110) + ';margin:' + px(-6) + ' 0 0 0;border-radius:' + px(6) +\n        ';background:linear-gradient(rgba(255,255,255,.95),rgba(220,244,238,.55));animation:wob 0.35s ease-in-out infinite alternate}',\n      '@keyframes wob{from{transform:scaleY(.96) translateX(-1px)}to{transform:scaleY(1.04) translateX(1px)}}',\n      '#liquid{width:' + px(168) + ';height:' + px(52) + ';margin:' + px(-84) + ' 0 0 ' + px(-26) +\n        ';border-radius:50%;background:radial-gradient(closest-side,rgba(198,190,146,.92),rgba(198,190,146,.35) 70%,rgba(198,190,146,0));transform:scale(.25);transform-origin:50% 50%}',\n      '#swirl{width:' + px(190) + ';height:' + px(70) + ';margin:' + px(-95) + ' 0 0 ' + px(-35) + ';border-radius:50%;' +\n        'background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.55) 60deg,rgba(255,255,255,0) 140deg);' +\n        'filter:blur(' + px(2) + ');animation:spin 1.1s linear infinite}',\n      '@keyframes spin{to{transform:rotate(360deg)}}',\n      /* \u51fb\u62c2\uff1a\u6c14\u6ce1 */\n      '#bub{position:absolute;inset:0;overflow:hidden}',\n      '#bub i{position:absolute;border-radius:50%;background:rgba(255,255,255,.9);animation:rise linear forwards}',\n      '@keyframes rise{from{transform:translateY(0) scale(.6);opacity:.9}to{transform:translateY(' + px(-70) + ') scale(1.1);opacity:0}}',\n      /* \u901a\u7528\uff1a\u8f7b\u5fae\u76f8\u673a\u6296\u52a8 */\n      '#stage.shake{animation:shk .16s ease-out}',\n      '@keyframes shk{0%{transform:translate(0,0)}30%{transform:translate(-2px,1px)}60%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}'\n    ].join(''));\n  }\n\n  /* ------------------------------------------------------------ \u521d\u59cb\u5316 */\n  S.init = function () {\n    stage = document.getElementById('stage');\n    injectCss();\n    layer = el('div'); layer.id = 'fxStep'; stage.appendChild(layer);\n\n    /* --- \u78be\u8336 --- */\n    var gArc = el('div', 'fxl'); gArc.id = 'gArc';\n    gArc.innerHTML = '\u003csvg viewBox=\"0 0 100 100\">\u003ccircle cx=\"50\" cy=\"50\" r=\"46\" stroke=\"rgba(90,60,35,.22)\" stroke-width=\"1.4\" stroke-dasharray=\"2.5 6\"/>' +\n      '\u003ccircle id=\"gArcFill\" cx=\"50\" cy=\"50\" r=\"46\" stroke=\"#D9503F\" stroke-width=\"2\" stroke-dasharray=\"289\" stroke-dashoffset=\"289\"/>\u003c/svg>';\n    layer.appendChild(gArc);\n    var gMark = el('div', 'fxl'); gMark.id = 'gMark'; layer.appendChild(gMark);\n    var gPile = el('div', 'fxl'); gPile.id = 'gPile'; layer.appendChild(gPile);\n\n    /* --- \u7f57\u8336 --- */\n    var rain = el('div', 'fxl'); rain.id = 'rain'; layer.appendChild(rain);\n    var meter = el('div', 'fxl'); meter.id = 'meter';\n    for (var i = 0; i \u003c 5; i++) meter.appendChild(el('i'));\n    layer.appendChild(meter);\n\n    /* --- \u8c03\u818f --- */\n    var gauge = el('div', 'fxl'); gauge.id = 'gauge'; gauge.innerHTML = '\u003cb>\u003c/b>'; layer.appendChild(gauge);\n    var stream = el('div', 'fxl'); stream.id = 'stream'; layer.appendChild(stream);\n    var liquid = el('div', 'fxl'); liquid.id = 'liquid'; layer.appendChild(liquid);\n    var swirl = el('div', 'fxl'); swirl.id = 'swirl'; layer.appendChild(swirl);\n\n    /* --- \u51fb\u62c2 --- */\n    var bub = el('div', 'fxl'); bub.id = 'bub'; layer.appendChild(bub);\n\n    S._el = {\n      gArc: gArc, gArcFill: document.getElementById('gArcFill'), gMark: gMark, gPile: gPile,\n      rain: rain, meter: meter, gauge: gauge, gaugeFill: gauge.querySelector('b'),\n      stream: stream, liquid: liquid, swirl: swirl, bub: bub\n    };\n  };\n\n  function place(e, x, y) { e.style.left = px(x); e.style.top = px(y); }\n  function show(e, on) { if (e) e.style.opacity = on ? '1' : '0'; }\n\n  /* ------------------------------------------------------------ \u6b65\u9aa4\u5207\u6362 */\n  S.setStep = function (i) {\n    var E = S._el; if (!E) return;\n    ['gArc', 'gMark', 'gPile', 'rain', 'meter', 'gauge', 'stream', 'liquid', 'swirl', 'bub']\n      .forEach(function (k) { show(E[k], false); });\n    E.bub.innerHTML = ''; E.rain.innerHTML = '';\n    S.step = i;\n    S.acc = 0; S.pile = 0; S.lastSfx = 0;\n\n    if (i === 0) {\n      place(E.gArc, 894, 667); place(E.gMark, 894, 667);\n      place(E.gPile, 900, 700);\n      show(E.gArc, true); show(E.gMark, true);\n    } else if (i === 1) {\n      place(E.meter, 940, 690);\n      show(E.meter, true);\n    } else if (i === 2) {\n      place(E.gauge, 1130, 600);\n      place(E.stream, 1006, 596);\n      place(E.liquid, 1018, 742);\n      place(E.swirl, 1018, 742);\n      show(E.gauge, true);\n    } else if (i === 3) {\n      show(E.bub, true);\n    }\n  };\n\n  /* ------------------------------------------------------------ \u5404\u6b65\u66f4\u65b0 */\n  S.grind = function (progress, angle) {\n    var E = S._el; if (!E) return;\n    show(E.gArc, true); show(E.gMark, true); show(E.gPile, true);\n    var c = 289 * progress;\n    E.gArcFill.setAttribute('stroke-dashoffset', (289 - c).toFixed(1));\n    var r = 110, a = (angle || 0) * Math.PI / 180;\n    place(E.gMark, 894 + Math.cos(a) * r, 667 + Math.sin(a) * r);\n    E.gPile.style.transform = 'scale(' + (0.25 + progress * 0.85) + ')';\n    var now = performance.now();\n    if (now - S.lastSfx > 105) { S.sfx.grit(progress); S.lastSfx = now; }\n  };\n\n  S.sift = function (shakes, progress, dir) {\n    var E = S._el; if (!E) return;\n    show(E.meter, true);\n    // \u8282\u594f\u6761\uff1a\u6309\u65b9\u5411\u8df3\u52a8\n    var bars = E.meter.children;\n    for (var i = 0; i \u003c bars.length; i++) {\n      var h = (i === (shakes % 5)) ? 100 : 22 + Math.random() * 34;\n      bars[i].style.height = h + '%';\n    }\n    // \u843d\u7c89\n    var n = 3 + Math.floor(Math.random() * 3);\n    for (var k = 0; k \u003c n; k++) {\n      var d = el('i');\n      d.style.left = px(880 + Math.random() * 120);\n      d.style.top = px(626 + Math.random() * 10);\n      d.style.animationDuration = (420 + Math.random() * 260) + 'ms';\n      E.rain.appendChild(d);\n      (function (x) { setTimeout(function () { x.remove(); }, 760); })(d);\n    }\n    S.sfx.shh(progress);\n    if (progress > 0.35 && progress \u003c 0.4) { /* \u4e2d\u9014\u4e00\u6b21\"\u7ec6\u7c89\u503e\u6cfb\" */ }\n    // \u76f8\u673a\u8f7b\u6296\n    stage.classList.remove('shake');\n    void stage.offsetWidth;\n    stage.classList.add('shake');\n  };\n\n  S.pour = function (progress, pouring) {\n    var E = S._el; if (!E) return;\n    show(E.gauge, true);\n    E.gaugeFill.style.height = Math.round(progress * 100) + '%';\n    show(E.stream, !!pouring);\n    show(E.liquid, true);\n    E.liquid.style.transform = 'scale(' + (0.3 + progress * 0.8) + ')';\n    if (pouring) { S.sfx.pourStart(); } else { S.sfx.pourStop(); }\n    var now = performance.now();\n    if (pouring && now - S.lastSfx > 620) { tone(320 + Math.random() * 60, 0.06, 'sine', 0.02); S.lastSfx = now; }\n  };\n\n  S.stir = function (progress, angle) {\n    var E = S._el; if (!E) return;\n    show(E.swirl, true); show(E.liquid, true);\n    E.swirl.style.transform = 'rotate(' + (angle % 360) + 'deg)';\n    E.liquid.style.transform = 'scale(' + (0.95 + progress * 0.15) + ')';\n    var now = performance.now();\n    if (now - S.lastSfx > 300) { S.sfx.slosh(); S.lastSfx = now; }\n  };\n\n  S.whisk = function (progress, speed) {\n    var E = S._el; if (!E) return;\n    var now = performance.now();\n    var interval = Math.max(55, 150 - speed * 0.09);\n    if (now - S.lastSfx > interval) {\n      S.sfx.whisk(Math.min(1, speed / 600));\n      if (Math.random() \u003c 0.5) S.sfx.pop();\n      S.lastSfx = now;\n    }\n    // \u6c14\u6ce1\n    if (Math.random() \u003c 0.55) {\n      var b = el('i');\n      var s = 4 + Math.random() * 9;\n      b.style.width = b.style.height = px(s);\n      b.style.left = px(878 + Math.random() * 100);\n      b.style.top = px(742 + Math.random() * 16);\n      b.style.animationDuration = (500 + Math.random() * 420) + 'ms';\n      E.bub.appendChild(b);\n      (function (x) { setTimeout(function () { x.remove(); }, 960); })(b);\n    }\n  };\n\n  S.clear = function () {\n    var E = S._el; if (!E) return;\n    ['gArc', 'gMark', 'gPile', 'rain', 'meter', 'gauge', 'stream', 'liquid', 'swirl', 'bub']\n      .forEach(function (k) { show(E[k], false); });\n    S.sfx.pourStop();\n  };\n})();\n\n\u003c/script>\n\u003cscript>\n/**\n * game.js \u2014\u2014 \u5168\u5728\u8336\u53f0\u4e0a\u64cd\u4f5c\uff08\u65e0\u5361\u7247\uff09\n * \u62d6\u6599 \u2192 \u843d\u5230\u8336\u5668\u4e0a \u2192 \u5728\u8336\u5668\u4e0a\u505a\u52a8\u4f5c \u2192 \u8fdb\u5ea6\u6ee1 \u2192 \u4e0b\u4e00\u6b65\n */\n(function () {\n  'use strict';\n  var D = window.DianchaLogic;\n  var FX = window.DianchaFX;\n  var W = 1672, H = 941;\n  var $ = function (id) { return document.getElementById(id); };\n\n  var STEPS = [\n    {\n      hint: '\u628a\u8336\u997c\u62d6\u5230\u8336\u78be\u4e0a', act: '\u6309\u4f4f\u7ed5\u5708\u7814\u78e8 2 \u5708',\n      srcName: '\u56e2\u8336', srcKind: 'cake', src: { x: 596, y: 652 },\n      tool: { x: 894, y: 667, r: 150 },\n      gesture: { type: 'circle', turns: 2 }, scene: 'cg_01_yancha.png'\n    },\n    {\n      hint: '\u628a\u8336\u672b\u62d6\u5230\u8336\u7f57\u4e0a', act: '\u6309\u4f4f\u5de6\u53f3\u6643\u52a8 4 \u4e0b',\n      srcName: '\u8336\u672b', srcKind: 'powder', src: { x: 596, y: 652 },\n      tool: { x: 940, y: 610, r: 150 },\n      gesture: { type: 'shake', count: 4 }, scene: 'cg_02_luocha.png'\n    },\n    {\n      hint: '\u628a\u6c64\u74f6\u62d6\u5230\u76cf\u53e3', act: '\u6309\u4f4f\u6ce8\u6c64\u7ea6 1 \u79d2',\n      srcName: '\u6c64\u74f6', srcKind: 'pot', src: { x: 596, y: 652 },\n      tool: { x: 1018, y: 720, r: 140 },\n      gesture: { type: 'hold', ms: 1000 }, scene: 'cg_03_tiaogao.png'\n    },\n    {\n      hint: '\u628a\u8336\u7b45\u62d6\u8fdb\u76cf\u91cc', act: '\u6309\u4f4f\u753b\u5708\u62c2\u51fb 2 \u5708',\n      srcName: '\u8336\u7b45', srcKind: 'whisk', src: { x: 596, y: 652 },\n      tool: { x: 926, y: 720, r: 140 },\n      gesture: { type: 'circle', turns: 2 }, scene: 'cg_04_jifu.png'\n    }\n  ];\n\n  var S = {\n    step: 0, phase: 'drag', acc: 0, scores: [0, 0, 0, 0],\n    dragging: false, acting: false, t0: 0, miss: 0,\n    accDeg: 0, shakes: 0, lastX: 0, lastDir: 0, holdMs: 0,\n    lastA: 0, lastTs: 0, muted: false, sceneA: true\n  };\n\n  function px(n) { return 'calc(' + n + ' * var(--u))'; }\n  function toast(msg, ms) {\n    var t = $('toast'); t.textContent = msg; t.classList.add('show');\n    clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('show'); }, ms || 1100);\n  }\n  function showScene(file) {\n    var a = $('sceneA'), b = $('sceneB');\n    var front = S.sceneA ? a : b, back = S.sceneA ? b : a;\n    back.style.backgroundImage = 'url(\"' + (window.DIANCHA_DATA[file] || ((window.DIANCHA_DATA[file] || ('assets/' + file)))) + '\")';\n    back.style.opacity = '1'; front.style.opacity = '0';\n    S.sceneA = !S.sceneA;\n  }\n  function stageRect() { return $('stage').getBoundingClientRect(); }\n  function toDesign(ev) {\n    var r = stageRect();\n    return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H };\n  }\n  function tool() { return STEPS[S.step].tool; }\n\n  function setProgress(p) {\n    S.acc = Math.max(0, Math.min(1, p));\n    var per = 2 * Math.PI * 46;\n    $('ringArc').setAttribute('stroke-dasharray', per.toFixed(1));\n    $('ringArc').setAttribute('stroke-dashoffset', (per * (1 - S.acc)).toFixed(1));\n    if (S.acc >= 1) finishAct();\n  }\n\n  var guideTitles = ['\u78be\u8336','\u7f57\u8336','\u8c03\u818f','\u51fb\u62c2'];\n  var guideActions = [\n    '\u6309\u4f4f\u8336\u78be\uff0c\u7ed5\u4e2d\u5fc3\u753b\u4e24\u5708',\n    '\u6309\u4f4f\u8336\u7f57\uff0c\u5de6\u53f3\u6765\u56de\u6643\u56db\u4e0b',\n    '\u5728\u8336\u76cf\u4e2d\u592e\u6309\u4f4f\u7ea6\u4e00\u79d2\uff0c\u6162\u6162\u6ce8\u6c64',\n    '\u5728\u8336\u76cf\u91cc\u6309\u4f4f\u7ed5\u4e24\u5708\uff0c\u6253\u51fa\u8336\u6cab'\n  ];\n  var guideButtons = ['\u7814\u78e8\u4e00\u4e0b','\u7b5b\u4e00\u4e0b','\u6ce8\u4e00\u70b9\u6c64','\u51fb\u62c2\u4e00\u4e0b'];\n  function guideTea(text, label) {\n    $('teaStepTitle').textContent = '\u70b9\u8336 \u00b7 ' + guideTitles[S.step];\n    $('hintBar').textContent = text;\n    var button = $('teaAssist');\n    if (button) button.textContent = label;\n  }\n  function startStep(i) {\n    S.step = i; S.phase = 'drag'; S.acc = 0;\n    if ($('teaAssist')) $('teaAssist').hidden = false;\n    S.accDeg = 0; S.shakes = 0; S.holdMs = 0; S.miss = 0; S.t0 = performance.now();\n    var st = STEPS[i], t = st.tool;\n\n    showScene(st.scene);\n    $('stepText').textContent = (i + 1) + ' / 4';\n    guideTea(st.hint + '\uff0c\u6216\u70b9\u300c\u653e\u5165\u6750\u6599\u300d', '\u653e\u5165\u6750\u6599');\n    $('srcLabel').textContent = st.srcName;\n    $('srcItem').className = 'item ' + st.srcKind;\n    $('srcItem').style.left = px(st.src.x);\n    $('srcItem').style.top = px(st.src.y);\n    $('srcItem').style.opacity = '1';\n    $('srcLabel').style.left = px(st.src.x);\n    $('srcLabel').style.top = px(st.src.y + 90);\n    $('srcLabel').style.opacity = '1';\n    $('btnNext').disabled = true;\n    $('btnNext').textContent = (i === STEPS.length - 1) ? '\u70b9\u8336\u6210' : '\u4e0b\u4e00\u6b65';\n    $('result').classList.remove('show');\n\n    var ring = $('ringSvg');\n    ring.style.width = px(t.r * 2);\n    ring.style.height = px(t.r * 2);\n    ring.style.left = px(t.x);\n    ring.style.top = px(t.y);\n    ring.style.marginLeft = px(-t.r);\n    ring.style.marginTop = px(-t.r);\n    ring.classList.remove('on');\n    setProgress(0);\n    var gs = $('glowSpot');\n    gs.style.width = px(t.r * 2.1);\n    gs.style.height = px(t.r * 2.1);\n    gs.style.left = px(t.x);\n    gs.style.top = px(t.y);\n    gs.style.marginLeft = px(-t.r * 1.05);\n    gs.style.marginTop = px(-t.r * 1.05);\n    gs.classList.add('on');\n    $('hand').classList.remove('on');\n  }\n\n  /* ---------- \u62d6\u6599 ---------- */\n  function onSrcDown(ev) {\n    if (S.phase !== 'drag') return;\n    ev.preventDefault();\n    S.dragging = true;\n    $('stage').setPointerCapture(ev.pointerId);\n    var g = $('dragGhost');\n    g.className = 'item ' + STEPS[S.step].srcKind + ' on';\n    g.style.left = ev.clientX + 'px';\n    g.style.top = ev.clientY + 'px';\n    $('srcItem').style.opacity = '.25';\n    if (FX) FX.sfx.clunk();\n  }\n\n  function onMove(ev) {\n    if (S.phase === 'act') {\n      var h = $('hand');\n      h.style.left = ev.clientX + 'px';\n      h.style.top = ev.clientY + 'px';\n    }\n    if (S.dragging) {\n      var g = $('dragGhost');\n      g.style.left = ev.clientX + 'px';\n      g.style.top = ev.clientY + 'px';\n      return;\n    }\n    if (S.phase === 'act' && S.acting) {\n      var point = toDesign(ev);\n      if (STEPS[S.step].gesture.type === 'hold') S.holdPoint = point;\n      else handleAct(point);\n    }\n  }\n\n  function onUp(ev) {\n    if (S.dragging) {\n      S.dragging = false;\n      $('dragGhost').className = 'item';\n      var c = tool(), r = stageRect();\n      var cx = r.left + c.x / W * r.width;\n      var cy = r.top + c.y / H * r.height;\n      var tol = c.r / W * r.width * 1.05;\n      var dist = Math.sqrt(Math.pow(ev.clientX - cx, 2) + Math.pow(ev.clientY - cy, 2));\n      var source = STEPS[S.step].src;\n      var p = toDesign(ev);\n      var tapped = Math.hypot(p.x-source.x,p.y-source.y) \u003c 68;\n      if (dist \u003c tol || tapped) {\n        S.phase = 'act';\n        S.miss = tapped ? 0 : dist / (tol || 1) * 100;\n        S.actT0 = performance.now();\n        $('srcItem').style.opacity = '0';\n        $('srcLabel').style.opacity = '0';\n        $('ringSvg').classList.add('on');\n        $('glowSpot').classList.remove('on');\n        $('hand').classList.add('on');\n        guideTea(guideActions[S.step],guideButtons[S.step]);\n        toast('\u843d\u76cf\uff01' + STEPS[S.step].act, 1100);\n        if (FX) FX.sfx.done(0);\n      } else {\n        $('srcItem').style.opacity = '1';\n        toast('\u518d\u9760\u8fd1\u4e00\u70b9', 800);\n      }\n      return;\n    }\n    S.acting = false;\n  }\n\n  /* ---------- \u5728\u8336\u5668\u4e0a\u505a\u52a8\u4f5c ---------- */\n  function onToolDown(ev) {\n    if (S.phase !== 'act') return;\n    ev.preventDefault();\n    S.acting = true;\n    S.lastTs = performance.now();\n    var p = toDesign(ev), c = tool();\n    S.lastA = Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;\n    S.lastX = p.x; S.lastDir = 0;\n    $('stage').setPointerCapture(ev.pointerId);\n    if (STEPS[S.step].gesture.type === 'hold') {\n      S.holdPoint = p;\n      function tick() {\n        if (S.phase !== 'act' || !S.acting || STEPS[S.step].gesture.type !== 'hold') return;\n        handleAct(S.holdPoint);\n        if (S.acting) S.holdFrame = requestAnimationFrame(tick);\n      }\n      cancelAnimationFrame(S.holdFrame);\n      S.holdFrame = requestAnimationFrame(tick);\n    }\n  }\n\n  function handleAct(p) {\n    var g = STEPS[S.step].gesture, c = tool();\n    if (g.type === 'circle') {\n      var a = Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;\n      var dd = Math.abs(D.angleDelta(S.lastA, a));\n      if (dd \u003c 80) {\n        S.accDeg += dd;\n        setProgress(S.accDeg / (g.turns * 360));\n        if (FX && Math.random() \u003c 0.35) FX.sfx.grit(0.6);\n      }\n      S.lastA = a;\n    } else if (g.type === 'shake') {\n      if (!S.lastX) S.lastX = p.x;\n      var dx = p.x - S.lastX;\n      if (Math.abs(dx) > 30) {\n        var dir = dx > 0 ? 1 : -1;\n        if (dir !== S.lastDir) { S.shakes++; S.lastDir = dir; }\n        S.lastX = p.x;\n        setProgress(S.shakes / g.count);\n        if (FX) FX.sfx.shh(0.6);\n      }\n    } else if (g.type === 'hold') {\n      var now = performance.now();\n      var dt = Math.min(60, now - (S.lastTs || now));\n      S.lastTs = now;\n      if (Math.sqrt(Math.pow(p.x - c.x, 2) + Math.pow(p.y - c.y, 2)) \u003c c.r * 1.1) {\n        S.holdMs += dt;\n        setProgress(S.holdMs / g.ms);\n        if (FX && Math.random() \u003c 0.18) FX.sfx.pourStart();\n      }\n    }\n  }\n\n  function finishAct() {\n    if (S.phase === 'done') return;\n    S.phase = 'done';\n    S.acting = false;\n    if (FX) { FX.sfx.pourStop(); FX.sfx.done(S.step); }\n    var sec = Math.max(0.8, (performance.now() - S.t0) / 1000);\n    S.scores[S.step] = Math.round(D.clamp(100 - Math.max(0, sec - 8) * 3 - Math.min(18, S.miss / 12), 62, 100));\n    $('btnNext').disabled = false;\n    guideTea('\u5b8c\u6210 \u00b7 ' + S.scores[S.step] + ' \u5206\uff0c\u70b9\u6309\u94ae\u7ee7\u7eed', S.step === 3 ? '\u67e5\u770b\u7ed3\u7b97' : '\u8fdb\u5165\u4e0b\u4e00\u6b65');\n    toast('\u7b2c ' + (S.step + 1) + ' \u6b65\u5b8c\u6210', 800);\n  }\n\n  /* ---------- \u6d41\u7a0b ---------- */\n  function next() {\n    if (S.phase !== 'done') return;\n    if (S.step \u003c STEPS.length - 1) startStep(S.step + 1);\n    else showResult();\n  }\n\n  function showResult() {\n    var total = D.totalScore(S.scores), star = D.stars(total);\n    showScene('cg_05_chengzhan.png');\n    $('teaAssist').hidden = true;\n    $('teaStepTitle').textContent = '\u70b9\u8336 \u00b7 \u6210\u54c1';\n    $('hintBar').textContent = '\u56db\u6b65\u5df2\u5b8c\u6210\uff0c\u67e5\u770b\u672c\u76cf\u70b9\u8336\u8bc4\u5206\u3002';\n    $('btnNext').style.display = 'none';\n    $('srcItem').style.opacity = '0';\n    $('srcLabel').style.opacity = '0';\n    $('ringSvg').classList.remove('on');\n    $('hand').classList.remove('on');\n    $('rTitle').textContent = total >= 92 ? '\u70b9\u8336\u6210\u529f \u00b7 \u8336\u767e\u620f' : '\u70b9\u8336\u5b8c\u6210';\n    $('rScore').textContent = '\u8bc4\u7ea7 ' + total + ' / 100';\n    $('rComment').textContent = D.comment(total, S.scores);\n    $('rDetail').textContent = '\u78be ' + S.scores[0] + ' \u00b7 \u7f57 ' + S.scores[1] + ' \u00b7 \u8c03 ' + S.scores[2] + ' \u00b7 \u62c2 ' + S.scores[3];\n    $('rStars').innerHTML = '';\n    for (var i = 0; i \u003c 3; i++) {\n      var sp = document.createElement('span');\n      sp.className = 'st' + (i \u003c star ? ' on' : '');\n      sp.textContent = '\u2605';\n      $('rStars').appendChild(sp);\n    }\n    $('result').classList.add('show');\n    if (FX) FX.sfx.done(3);\n  }\n\n  function restart() {\n    S.scores = [0, 0, 0, 0];\n    $('result').classList.remove('show');\n    $('btnNext').style.display = '';\n    startStep(0);\n  }\n\n  /* ---------- \u7ed1\u5b9a ---------- */\n  function bind() {\n    var stage = $('stage');\n    $('srcItem').addEventListener('pointerdown', onSrcDown);\n    stage.addEventListener('pointerdown', function (ev) {\n      if (S.phase !== 'act') return;\n      var c = tool(), p = toDesign(ev);\n      if (Math.sqrt(Math.pow(p.x - c.x, 2) + Math.pow(p.y - c.y, 2)) \u003c c.r * 1.3) onToolDown(ev);\n    });\n    var assist = document.createElement('button');\n    assist.type = 'button';\n    assist.id = 'teaAssist';\n    assist.textContent = '\u653e\u5165\u6750\u6599';\n    assist.style.cssText = 'position:absolute;left:50%;top:31%;transform:translateX(-50%);z-index:9;border:2px solid #c58c62;border-radius:1em;background:#fff0d8;color:#733b29;font-weight:700;padding:.3em .7em;font-size:clamp(10px,1.7cqw,23px)';\n    stage.appendChild(assist);\n    assist.addEventListener('click', function () {\n      if (S.phase === 'drag') {\n        var box = stageRect(), goal = tool();\n        S.dragging = true;\n        onUp({clientX:box.left+goal.x/W*box.width,clientY:box.top+goal.y/H*box.height});\n      } else if (S.phase === 'act') {\n        var gesture = STEPS[S.step].gesture;\n        var part = gesture.type === 'shake' ? 1/gesture.count : .25;\n        setProgress(S.acc + part);\n      } else if (S.phase === 'done' && $('btnNext').style.display !== 'none') next();\n    });\n    stage.addEventListener('pointermove', onMove);\n    stage.addEventListener('pointerup', onUp);\n    function cancelPointer() {\n      S.acting = false;\n      cancelAnimationFrame(S.holdFrame);\n      if (S.dragging) {\n        S.dragging = false;\n        $('dragGhost').className = 'item';\n        $('srcItem').style.opacity = '1';\n      }\n    }\n    stage.addEventListener('pointercancel', cancelPointer);\n    stage.addEventListener('lostpointercapture', cancelPointer);\n    window.addEventListener('blur', cancelPointer);\n    $('btnNext').addEventListener('click', next);\n    $('btnAgain').addEventListener('click', restart);\n  }\n\n  function init() {\n    var mute = document.createElement('button');\n    mute.id = 'muteBtn'; mute.textContent = '\u266a';\n    $('stage').appendChild(mute);\n    mute.addEventListener('click', function () {\n      S.muted = !S.muted;\n      if (FX) FX.mute(S.muted);\n      toast(S.muted ? '\u97f3\u6548\u5df2\u5173' : '\u97f3\u6548\u5df2\u5f00', 700);\n    });\n    bind();\n    var q = new URLSearchParams(location.search).get('step');\n    startStep(q ? Math.max(0, Math.min(3, parseInt(q, 10) - 1)) : 0);\n  }\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);\n  else init();\n})();\n\n\u003c/script>\n\u003c/body>\n\u003c/html>\n", "desserts": {"osmanthus-cake": "asset-66.webp", "qingtuan": "asset-67.webp", "red-bean-ball": "asset-68.webp", "tea-pastry": "asset-69.webp", "chestnut-cake": "asset-70.webp", "lotus-dessert": "asset-71.webp"}, "cookTools": {"batter": "asset-72.webp", "mortar": "asset-73.webp", "petals": "asset-74.webp", "roller": "asset-75.webp", "pot": "asset-76.webp", "mold": "asset-77.webp"}, "neighbors": ["asset-78.webp", "asset-79.webp", "asset-80.webp"], "dialogFrame": "asset-81.webp", "cookingFrame": "asset-82.webp", "music": {"title": "asset-83.mpeg", "outdoor": "asset-84.mpeg", "indoor": "asset-85.mpeg"}};
+document.documentElement.style.setProperty('--cooking-frame','url("' + assets.cookingFrame + '")');
+const byId = id => document.getElementById(id);
+const game = byId('game');
+const actor = byId('actor');
+const order = byId('order');
+const kitchen = byId('kitchen');
+const settlement = byId('settlement');
+const info = byId('info');
+const dough = byId('dough');
+const paste = byId('paste');
+const basket = byId('basket');
+const lid = byId('lid');
+const steam = byId('steam');
+const hint = byId('hint');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+byId('coverArt').src = assets.cover;
+byId('shopArt').src = assets.shopRest;
+byId('mapArt').src = assets.map;
+byId('yardArt').src = assets.yard;
+byId('clothesShopArt').src = assets.clothesShop;
+byId('clothesBuyArt').src = assets.clothesBuy;
+byId('fittingArt').src = assets.fitting;
+
+const saveKey = 'lijiManualGuideDayOneRestart';
+const state = { coins:128, buns:0, sold:0, spent:0, sound:true };
+const teas = [
+  {id:'jin',name:'金骏眉',type:'红茶',price:9,description:'芽头细小，干茶乌黑带金。泡开后汤色金红，带甜香。'},
+  {id:'longjing',name:'龙井',type:'绿茶',price:8,description:'茶叶扁平挺直，泡开后汤色浅绿，喝起来清鲜。'},
+  {id:'tie',name:'铁观音',type:'乌龙茶',price:10,description:'干茶卷曲成粒，泡开后叶片舒展，常带兰花香。'},
+  {id:'white',name:'白毫银针',type:'白茶',price:12,description:'茶芽披着细细白毫，冲泡后汤色浅亮，滋味柔和。'},
+  {id:'puer',name:'熟普洱',type:'黑茶',price:11,description:'茶叶压成茶饼，沏开后茶汤红浓，滋味醇和。'},
+  {id:'jasmine',name:'茉莉花茶',type:'花茶',price:7,description:'茶坯经茉莉鲜花窨制，开汤后清香明显。'}
+];
+const teaStock = Object.fromEntries(teas.map(tea => [tea.id,0]));
+const DAY_CUSTOMERS = 8;
+const day = {number:1, mode:'rest', served:0, collected:'', sales:0, costs:0};
+let mapTour = 0;
+const mapTourText = ['服装铺可以买衣服，已拥有的衣装可以到试衣间更换。','茶铺可以买茶叶，也可以体验点茶。','荷塘可以挖莲藕。采集会用掉当天的一次采集机会。'];
+function needsFirstDayOsmanthus() {
+  return day.number === 1 && day.mode === 'open' && !day.collected;
+}
+const outfits = [
+  {id:'default',name:'桃花围裙',stars:2,portrait:assets.defaultPortrait},
+  {id:'green',name:'青枝双辫',price:96,stars:3,...assets.clothes.green},
+  {id:'butterfly',name:'蓝衣蝶影',price:100,stars:3,...assets.clothes.butterfly},
+  {id:'rabbit',name:'月蓝兔包',price:104,stars:3,...assets.clothes.rabbit},
+  {id:'lantern',name:'杏黄兔灯',price:108,stars:3,...assets.clothes.lantern}
+];
+const wardrobe = {owned:new Set(['default']),worn:'default'};
+const ingredients = [
+  {id:'chestnut',name:'板栗',unit:'份',price:3,box:[14.4,33.6,14.1,15.8],description:'甘甜粉糯，蒸熟碾细可以做成栗蓉。',source:'早市干货摊'},
+  {id:'lotus',name:'莲藕',unit:'个',price:4,box:[31.4,33.7,16.4,15.6],description:'藕身脆嫩，切开能看到一圈藕孔，适合蒸煮。',source:'荷塘挖藕，或在早市鲜蔬摊购买'},
+  {id:'rice',name:'糯米',unit:'份',price:3,box:[51.1,33,14.4,16.2],description:'煮熟后软糯有黏性，常用来做糕团。',source:'早市粮铺'},
+  {id:'pork',name:'猪肉',unit:'份',price:6,box:[13.5,61.3,15.3,14.2],description:'剁细后可以调制鲜肉馅。',source:'早市肉摊'},
+  {id:'red-bean',name:'红豆',unit:'份',price:3,box:[32,60.4,15.5,15.2],description:'煮软后可压成豆沙，甜中带一点豆香。',source:'早市干货摊'},
+  {id:'osmanthus',name:'桂花',unit:'份',price:4,box:[48.9,60.5,16.5,14.9],description:'小朵金黄，能为甜品添一点清香。',source:'小铺后院采摘，或在早市花草摊购买'},
+  {id:'flour',name:'面粉',unit:'份',price:2,symbol:'🌾',description:'和成面团后，可用来制作桃包外皮。',source:'早市粮铺'},
+  {id:'fish',name:'河鱼',unit:'条',price:8,symbol:'🐟',description:'从后院河道钓来的鲜鱼。',source:'后院石桥垂钓，或在早市鱼摊购买'},
+  {id:'mugwort',name:'艾草',unit:'份',price:4,symbol:'🌿',description:'可捣成艾草汁，用来给青团调色。',source:'早市鲜蔬摊'},
+  {id:'sugar',name:'糖',unit:'份',price:2,symbol:'◇',description:'用来调糕糊、煮糖汁。',source:'早市干货摊'},
+  {id:'oil',name:'食用油',unit:'份',price:3,symbol:'◉',description:'与面粉混合，做成酥点的油酥层。',source:'早市粮铺'}
+];
+const ingredientById = Object.fromEntries(ingredients.map(item => [item.id,item]));
+const pantry = Object.fromEntries(ingredients.map(item => [item.id,['flour','chestnut'].includes(item.id) ? 6 : 0]));
+const recipes = [
+  {id:'peach-bun',name:'栗蓉桃包',materials:{flour:2,chestnut:2},batch:3,price:8,image:assets.bun},
+  {id:'osmanthus-cake',name:'桂花糕',materials:{rice:2,osmanthus:1,sugar:1},batch:3,price:11,
+    steps:[['拌米浆','circle','batter'],['撒入桂花','circle','petals'],['倒入糕模','drag','mold','batter'],['把生桂花糕放进蒸笼','drag','steamer','raw'],['蒸熟出锅','heat']]},
+  {id:'qingtuan',name:'艾草青团',materials:{rice:2,mugwort:1,'red-bean':1},batch:3,price:15,
+    steps:[['捣艾草出汁',10,'mortar'],['揉匀绿色面团','roll','roller'],['把豆沙包入面团','drag','wrapper','paste'],['搓圆压实','circle','greenDough'],['把青团压入模具','drag','mold','greenDough'],['蒸熟出锅','heat']]},
+  {id:'red-bean-ball',name:'红豆糯米团子',materials:{rice:2,'red-bean':2,sugar:1},batch:3,price:15,
+    steps:[['把熟红豆压成馅',6,'mortar'],['将糯米面团分份','slice','batter'],['放红豆馅','drag','wrapper','paste'],['合拢边缘并捏紧','circle','batter'],['滚圆团子','circle','batter'],['煮熟捞起','heat']]},
+  {id:'tea-pastry',name:'绿茶酥',materials:{flour:2,longjing:1,oil:1,sugar:1},batch:3,price:17,
+    steps:[['把龙井研细',8,'mortar'],['拌成油酥','circle','batter'],['擀平面皮','roll','roller'],['铺上茶酥','drag','wrapper','batter'],['折叠面皮','roll','roller'],['切开面卷','slice','roller'],['烘烤出炉','heat']]},
+  {id:'chestnut-cake',name:'栗子糕',materials:{rice:1,chestnut:2,sugar:1},batch:3,price:16,
+    steps:[['压碎熟板栗',8,'mortar'],['筛细栗粉','roll','mold'],['拌入栗子碎','circle','batter'],['压入花形模具','drag','mold'],['蒸熟脱模','heat']]},
+  {id:'lotus-dessert',name:'桂花糖藕',materials:{lotus:1,rice:2,osmanthus:1,sugar:1},batch:3,price:18,
+    steps:[['清洗莲藕','roll','batter'],['把糯米填满藕孔',5,'batter'],['盖回藕盖','drag','pot'],['慢煮收汁','heat'],['切片','slice','pot'],['摆盘撒桂花','circle','petals']]}
+];
+const peach = recipes[0];
+for (const [index,recipe] of recipes.entries()) {
+  recipe.unlock = index < 2 ? 0 : 50;
+  recipe.stars = recipe.unlock ? 3 : 2;
+  recipe.image ??= assets.desserts[recipe.id];
+}
+const recipeById = Object.fromEntries(recipes.map(recipe => [recipe.id,recipe]));
+const unlockedRecipes = new Set(recipes.filter(recipe => !recipe.unlock).map(recipe => recipe.id));
+let totalRevenue = 0;
+let goods = [];
+const customerHistory = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(saveKey));
+  if (Number.isInteger(saved?.mapTour) && saved.mapTour >= 0 && saved.mapTour <= 4) mapTour = saved.mapTour;
+  for (const recipe of recipes) if (saved?.unlockedRecipes?.includes?.(recipe.id)) unlockedRecipes.add(recipe.id);
+  for (const {id} of teas) {
+    const count = saved?.teaStock?.[id];
+    if (Number.isSafeInteger(count)) teaStock[id] = Math.max(0,count);
+  }
+  const previousDay = saved?.day;
+  if (previousDay && Number.isSafeInteger(previousDay.number) && previousDay.number > 0 && ['rest','open','closed'].includes(previousDay.mode)) {
+    for (const key of ['number','served','sales','costs']) {
+      if (Number.isSafeInteger(previousDay[key]) && previousDay[key] >= 0) day[key] = previousDay[key];
+    }
+    day.mode = previousDay.mode;
+    day.cooked = previousDay.cooked === true || (previousDay.number === 1 && (saved.buns > 0 || previousDay.served > 0));
+    day.served = Math.min(day.served,DAY_CUSTOMERS);
+    day.collected = ['lotus','osmanthus','fish'].includes(previousDay.collected) ? previousDay.collected : '';
+  }
+  for (const outfit of outfits) {
+    if (Array.isArray(saved?.outfits) && saved.outfits.includes(outfit.id)) wardrobe.owned.add(outfit.id);
+  }
+  if (wardrobe.owned.has(saved?.worn)) wardrobe.worn = saved.worn;
+  if (saved) for (const key of Object.keys(state)) {
+    const value = saved[key];
+    if (typeof state[key] === 'boolean' ? typeof value === 'boolean' : Number.isSafeInteger(value) && value >= 0) state[key] = value;
+  }
+  for (const item of ingredients) {
+    const count = saved?.pantry?.[item.id] ?? (['flour','chestnut'].includes(item.id) ? saved?.flour : undefined);
+    if (Number.isSafeInteger(count)) pantry[item.id] = Math.max(0,count);
+  }
+  totalRevenue = Number.isSafeInteger(saved?.totalRevenue) ? saved.totalRevenue : state.sold * peach.price;
+  if (saved) goods = (Array.isArray(saved.goods) ? saved.goods : Array.from({length:Math.min(state.buns,999)}, () => '普通'))
+    .map(item => typeof item === 'string' ? {id:peach.id,quality:item} : item)
+    .filter(item => item && Object.hasOwn(recipeById,item.id) && ['美味','普通'].includes(item.quality));
+  for (const name of ['茶摊阿公','花铺阿梨','木匠阿林','渔人阿舟','周婆婆','书生小荷','货郎阿成','绣娘阿锦','书铺许掌柜','豆腐婶']) {
+    const quality = saved?.customerHistory?.[name];
+    if (quality === '美味' || quality === '普通') customerHistory[name] = quality;
+  }
+} catch {}
+function sound() {
+  if (!soundEnabledForPage || !state.sound || document.hidden) return;
+  try {
+    const ctx = sound.ctx ??= new AudioContext();
+    ctx.resume().catch(() => {});
+    const tone = ctx.createOscillator();
+    const volume = ctx.createGain();
+    tone.frequency.value = 540;
+    volume.gain.setValueAtTime(.055, ctx.currentTime);
+    volume.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .12);
+    tone.connect(volume).connect(ctx.destination);
+    tone.start();
+    tone.stop(ctx.currentTime + .13);
+  } catch {}
+}
+function paint() {
+  scheduleFirstDayFocus();
+  const shopBackground = day.mode === 'open' ? assets.shop : assets.shopRest;
+  if (byId('shopArt').src !== shopBackground) byId('shopArt').src = shopBackground;
+  if (byId('counterFront').src !== shopBackground) byId('counterFront').src = shopBackground;
+  byId('money').textContent = state.coins;
+  byId('stock').textContent = state.buns;
+  renderShelves(byId('casePreview'),true);
+  byId('serve').disabled = phase !== 'waiting';
+  byId('dayBoard').textContent = day.mode === 'open' ? '正在营业' : '休息中';
+  byId('startDay').hidden = day.mode !== 'rest';
+  byId('dayMeta').textContent = '第 ' + day.number + ' 游戏日 · 已接待 ' + day.served + '/8 位 · 已采集 ' + Number(Boolean(day.collected)) + '/1 次';
+  updateShopGuide();
+  byId('shopSound').textContent = state.sound ? '音效开' : '音效关';
+  byId('shopSound').ariaLabel = state.sound ? '关闭音效' : '开启音效';
+  byId('coverSound').ariaLabel = byId('coverSoundTip').hidden && state.sound ? '关闭声音' : '开启声音';
+}
+function updateShopGuide() {
+  const firstRound = day.number === 1;
+  let target;
+  if (firstRound && day.mode === 'rest') target = 'startDay';
+  else if (day.mode === 'open' && firstRound) {
+    if (needsFirstDayOsmanthus() && (day.cooked || day.served > 0)) {
+      target = 'yardButton';
+      hint.textContent = '点左侧「去后院」摘桂花。接待满 8 位客人并采集 1 次后，今天就结算。';
+    } else if (phase === 'waiting') {
+      target = goods.some(item => item.id === requestedDish) ? 'serve' : 'cook';
+    }
+  }
+  for (const id of ['startDay','cook','serve','yardButton']) byId(id).dataset.nextStep = String(target === id);
+}
+function save() {
+  try { localStorage.setItem(saveKey, JSON.stringify({...state,day,mapTour,pantry,teaStock,goods,totalRevenue,unlockedRecipes:[...unlockedRecipes],customerHistory,outfits:[...wardrobe.owned],worn:wardrobe.worn})); } catch {}
+  paint();
+}
+const customers = [
+  {name:'茶摊阿公', image:assets.tea, path:[[96,55],[95,82],[48,82],[40,73]]},
+  {name:'花铺阿梨', image:assets.florist, path:[[96,55],[94,84],[44,84],[40,75]]},
+  {name:'木匠阿林', image:assets.carpenter, path:[[96,55],[97,86],[47,86],[40,77]]},
+  {name:'渔人阿舟', image:assets.fisher, path:[[96,55],[94,83],[49,83],[40,74]]},
+  {name:'周婆婆', image:assets.granny, path:[[96,55],[97,83],[46,83],[40,76]]},
+  {name:'书生小荷', image:assets.scholar, path:[[96,55],[95,86],[48,86],[40,73]]},
+  {name:'货郎阿成', image:assets.peddler, path:[[96,55],[98,85],[49,85],[40,75]]},
+  ...['绣娘阿锦','书铺许掌柜','豆腐婶'].map((name,index) => ({name,image:assets.neighbors[index],path:[[96,55],[96,83],[48,83],[40,74+index]]}))
+];
+game.style.setProperty('--customer-frame','url("' + assets.dialogFrame + '")');
+let phase = 'cover';
+let turn = 0;
+let visit = 0;
+let position;
+let motion;
+let dishMotion;
+let requestedDish;
+let waitingGuest;
+let patienceTimer;
+const WAIT_LIMIT_MS = 120_000;
+function pausePatience() {
+  clearTimeout(patienceTimer);
+  if (!waitingGuest || waitingGuest.started === null) return;
+  waitingGuest.remaining -= performance.now() - waitingGuest.started;
+  waitingGuest.started = null;
+}
+function resumePatience() {
+  if (!waitingGuest || waitingGuest.started !== null) return;
+  waitingGuest.started = performance.now();
+  patienceTimer = setTimeout(guestLeaves,Math.max(0,waitingGuest.remaining));
+}
+async function guestLeaves() {
+  if (!waitingGuest) return;
+  pausePatience();
+  if (waitingGuest.remaining > 0) { resumePatience(); return; }
+  const {customer} = waitingGuest;
+  waitingGuest = null;
+  cancelAnimationFrame(meterFrame);
+  cancelAnimationFrame(recipeFrame);
+  outcomeBusy = false;
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  showScene('shop');
+  phase = 'leaving';
+  const ticket = ++visit;
+  const complaints = ['等得有点久了，我改天再来吧。','我还有事，这份点心下回再买。','看来今天赶不上了，我先走啦。'];
+  byId('orderLine').textContent = complaints[Math.floor(Math.random()*complaints.length)];
+  byId('serve').hidden = true;
+  order.hidden = false;
+  hint.textContent = customer.name + '等得太久，准备离店。';
+  paint();
+  await wait(2400);
+  if (visit !== ticket) return;
+  order.hidden = true;
+  if (!await walk(customer.path.slice(0,-1).reverse(),ticket)) return;
+  actor.hidden = true;
+  turn++;
+  if (visit === ticket) arrive();
+}
+let lastReaction = '';
+function reaction(name, quality, dishName) {
+  const lines = quality === '美味'
+    ? ['你们家的' + dishName + '，我最爱吃了！','这份真香，正合我口味。','刚做好就端上来了，下回还来。']
+    : ['配杯热茶正好。','这份味道还行。','今天这份吃着还不错。'];
+  if (quality === '普通' && customerHistory[name] === '美味') lines.push('这次的没有上次买的好吃。');
+  const choices = lines.filter(line => line !== lastReaction);
+  lastReaction = choices[Math.floor(Math.random()*choices.length)];
+  customerHistory[name] = quality;
+  return lastReaction;
+}
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function pose([x,y]) {
+  return 'translate(' + (x / .11 - 50) + '%, ' + (y / .26 - 100) + '%)';
+}
+async function walk(path, ticket) {
+  actor.classList.add('walking');
+  for (const point of path) {
+    const dx = point[0] - position[0], dy = point[1] - position[1];
+    if (dx) actor.classList.toggle('facing-right', dx > 0);
+    const end = pose(point);
+    motion = actor.animate([{transform:pose(position)}, {transform:end}], {
+      duration: reducedMotion.matches ? 25 : Math.max(270,Math.hypot(dx,dy) * 25), fill:'forwards'
+    });
+    try { await motion.finished; } catch { return false; }
+    if (ticket !== visit) return false;
+    actor.style.transform = end;
+    motion.cancel();
+    position = point;
+  }
+  actor.classList.remove('walking');
+  return true;
+}
+async function arrive() {
+  if (day.mode !== 'open' || day.served >= DAY_CUSTOMERS) return;
+  const ticket = ++visit;
+  const customer = customers[turn % customers.length];
+  phase = 'entering';
+  order.hidden = true;
+  actor.querySelector('img').src = customer.image;
+  actor.hidden = false;
+  position = customer.path[0];
+  actor.style.transform = pose(position);
+  hint.textContent = customer.name + '正在进门';
+  paint();
+  if (!await walk(customer.path.slice(1), ticket)) return;
+  phase = 'waiting';
+  order.querySelector('strong').textContent = customer.name;
+  requestedDish = null;
+  waitingGuest = {customer,remaining:WAIT_LIMIT_MS,started:null};
+  resumePatience();
+  updateOrderDish();
+  byId('serve').hidden = false;
+  order.style.top = (position[1] - 25) + '%';
+  order.hidden = false;
+  hint.textContent = state.buns ? '在订单旁点「递给街坊」' : '客人在等甜品，去灶台选一道开始制作。';
+  paint();
+}
+function updateOrderDish() {
+  const available = [...unlockedRecipes];
+  if (!requestedDish) requestedDish = available[Math.floor(Math.random()*available.length)];
+  const id = requestedDish;
+  byId('orderLine').textContent = id ? '想要一份' + recipeById[id].name : '想尝尝小铺的甜品';
+}
+async function serve() {
+  if (phase !== 'waiting' || day.mode !== 'open' || day.served >= DAY_CUSTOMERS) return;
+  sound();
+  const itemIndex = goods.findIndex(item => item.id === requestedDish);
+  if (itemIndex < 0) { openMenu(requestedDish); return; }
+  const recipe = recipeById[requestedDish];
+  pausePatience();
+  waitingGuest = null;
+  phase = 'serving';
+  order.hidden = true;
+  paint();
+  const ticket = visit;
+  const customer = customers[turn % customers.length];
+  const dish = document.createElement('img');
+  dish.src = recipe.image;
+  dish.alt = '';
+  dish.className = 'flying';
+  dish.style.left = '15%';
+  dish.style.top = '60%';
+  game.append(dish);
+  dishMotion = dish.animate([
+    {transform:'translate(0,0) scale(.9)'},
+    {transform:'translate(150%,-26%) scale(1.14)',offset:.52},
+    {transform:'translate(290%,5%) scale(.55)',opacity:0}
+  ], {duration:reducedMotion.matches ? 1 : 480,easing:'ease-in-out'});
+  try { await dishMotion.finished; } catch { return; } finally { dish.remove(); }
+  if (visit !== ticket) return;
+  state.buns--;
+  const [{quality}] = goods.splice(itemIndex,1);
+  state.sold++;
+  state.coins += recipe.price;
+  totalRevenue += recipe.price;
+  day.served++;
+  day.sales += recipe.price;
+  closeCompletedDay();
+  heroLayer('shopkeeper','serve');
+  phase = 'leaving';
+  byId('orderLine').textContent = reaction(customer.name,quality,recipe.name);
+  byId('serve').hidden = true;
+  order.hidden = false;
+  save();
+  hint.textContent = customer.name + '接过' + recipe.name + '，入账 ' + recipe.price + ' 文';
+  await wait(2500);
+  if (visit !== ticket) return;
+  order.hidden = true;
+  if (!await walk(customer.path.slice(0,-1).reverse(), ticket)) return;
+  actor.hidden = true;
+  turn++;
+  await wait(250);
+  if (visit !== ticket) return;
+  if (day.mode === 'closed') openDaySummary();
+  else if (day.served === DAY_CUSTOMERS) {
+    hint.textContent = '今日接客已满，再完成一次采集即可结算。';
+    updateShopGuide();
+  }
+  else arrive();
+}
+function heroLayer(id,motion='idle') {
+  const layer = byId(id);
+  const outfit = outfits.find(item => item.id === wardrobe.worn);
+  layer.src = outfit.portrait;
+  layer.dataset.motion = motion;
+  if (reducedMotion.matches) return;
+  const movements = {idle:['translateY(3%)','translateY(0)'],serve:['rotate(-5deg)','rotate(4deg)','rotate(0)'],walk:['translateX(-9%)','translateX(0)'],fish:['rotate(-8deg)','rotate(5deg)','rotate(0)'],pick:['rotate(6deg)','translateY(-4%)','rotate(0)'],dig:['translateY(5%) rotate(-6deg)','translateY(0) rotate(0)']};
+  for (const animation of layer.getAnimations()) animation.cancel();
+  layer.animate(movements[motion].map(transform => ({transform})),{duration:460,easing:'ease-out'});
+}
+function showScene(scene) {
+  game.className = 'game ' + scene;
+  syncMusic(scene);
+  scheduleFirstDayFocus();
+  const yardGuide = scene === 'yard' && needsFirstDayOsmanthus();
+  byId('yardGuide').hidden = !yardGuide;
+  byId('yardGuide').textContent = '首日采集：点左侧桂花树下的「摘桂花」。';
+  byId('yardFlowers').dataset.nextStep = String(yardGuide);
+  for (const [id,owner] of [['coverArt','cover'],['coverActions','cover'],['shopArt','shop'],['shopUi','shop'],['mapArt','street-map'],['mapUi','street-map'],['yardArt','yard'],['yardUi','yard'],['outsideArt','outside'],['outsideUi','outside'],['clothesShopArt','clothes-shop'],['clothesShopUi','clothes-shop'],['clothesBuyArt','clothes-buy'],['clothesBuyUi','clothes-buy'],['fittingArt','fitting'],['fittingUi','fitting']]) {
+    byId(id).hidden = scene !== owner;
+  }
+  byId('teaRoomArt').hidden = !['tea-room','tea-cabinet'].includes(scene);
+  byId('teaRoomUi').hidden = scene !== 'tea-room';
+  byId('teaCabinetUi').hidden = scene !== 'tea-cabinet';
+  byId('dianchaUi').hidden = scene !== 'diancha';
+}
+function openShop() {
+  sound();
+  showScene('shop');
+  if (waitingGuest) {
+    phase = 'waiting';
+    actor.hidden = false;
+    order.hidden = false;
+    heroLayer('shopkeeper');
+    updateOrderDish();
+    hint.textContent = '街坊还在等点心。';
+    resumePatience();
+    paint();
+    return;
+  }
+  turn = Math.max(turn,state.sold);
+  phase = 'shop';
+  actor.hidden = true;
+  order.hidden = true;
+  heroLayer('shopkeeper');
+  hint.textContent = day.mode === 'rest' ? '每天接待 8 位客人、采集 1 次，两项完成后当天结算。' : '今日接客已满，再完成一次采集即可结算。';
+  if (day.mode === 'closed') openDaySummary();
+  else if (day.mode === 'open') arrive();
+  paint();
+}
+function closeCompletedDay() {
+  if (day.served === DAY_CUSTOMERS && day.collected) day.mode = 'closed';
+}
+function openDaySummary() {
+  const summary = byId('daySummary');
+  if (day.mode !== 'closed' || summary.open) return;
+  byId('daySummaryTitle').textContent = '第 ' + day.number + ' 游戏日结算';
+  const stats = byId('daySummaryStats');
+  stats.replaceChildren();
+  appendDefinition(stats,'招待客人',day.served + ' / ' + DAY_CUSTOMERS);
+  appendDefinition(stats,'采集成果',ingredientById[day.collected].name);
+  appendDefinition(stats,'销售收入',day.sales + ' 文');
+  appendDefinition(stats,'食材支出',day.costs + ' 文');
+  appendDefinition(stats,'今日收益',(day.sales - day.costs) + ' 文');
+  summary.showModal();
+}
+function beginDay() {
+  if (day.mode !== 'rest') return;
+  day.mode = 'open';
+  save();
+  arrive();
+}
+byId('startDay').onclick = beginDay;
+byId('dayBoard').onclick = () => { if (day.mode === 'closed') openDaySummary(); else beginDay(); };
+byId('daySummary').addEventListener('cancel',event => event.preventDefault());
+byId('finishDay').onclick = () => {
+  Object.assign(day,{number:day.number+1,mode:'rest',served:0,collected:'',sales:0,costs:0,cooked:false});
+  save();
+  byId('daySummary').close();
+  openShop();
+};
+function leaveShop(scene) {
+  if (game.classList.contains('shop')) pausePatience();
+  visit++;
+  motion?.cancel();
+  dishMotion?.cancel();
+  phase = scene;
+  actor.hidden = true;
+  showScene(scene);
+}
+function openCover() {
+  leaveShop('cover');
+  byId('start').focus();
+}
+const places = [
+  {name:'栗叽小铺', box:[2,38,43,51], description:''},
+  {name:'服装铺', box:[7,9,24,30], description:'门口挂着不同颜色的布和衣裙。'},
+  {name:'茶铺', box:[38,7,24,32], description:'靠水的茶铺摆着茶壶和茶罐。'},
+  {name:'荷塘', box:[66,11,31,26], description:'水面铺着荷叶，沿木栈道能走到塘边。'},
+  {name:'花铺', box:[67,57,31,28], description:'蓝绿色的门窗下，摆着一排开花的盆栽。'},
+  {name:'水巷饭馆', box:[70,37,24,20], description:'荷塘旁的紫瓦小餐馆，临街有几张木桌。'}
+];
+places.forEach(({name, box:[x,y,w,h], description},i) => {
+  const button = document.createElement('button');
+  button.className = 'place' + (i === 0 ? ' store' : '');
+  Object.assign(button.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+  const label = document.createElement('span');
+  label.textContent = name;
+  button.append(label);
+  const enter = [openShop,openClothesShop,openTeaRoom,() => openGather('lotus'),openFlowerGallery];
+  button.onclick = () => {
+    if (day.number === 2 && mapTour < 3) {
+      if (i === mapTour + 1 && i <= 3) {
+        mapTour++;
+        save();
+      }
+      return;
+    }
+    (enter[i] ?? (() => showPlace(name,description,[x,y,w,h])))();
+  };
+  byId('destinations').append(button);
+});
+byId('teaRoomArt').src = assets.teaRoom;
+const dianchaFrame = byId('dianchaFrame');
+let selectedTea;
+function openTeaRoom() {
+  sound();
+  if (phase === 'diancha') dianchaFrame.removeAttribute('srcdoc');
+  leaveShop('tea-room');
+  byId('teaToMap').focus();
+}
+byId('teaToMap').onclick = () => { leaveShop('street-map'); byId('destinations').children[2].focus(); };
+byId('teaCabinetBack').onclick = openTeaRoom;
+function openTeaCabinet(initial = null) {
+  sound();
+  leaveShop('tea-cabinet');
+  selectTea(initial);
+  byId('teaCabinetBack').focus();
+}
+byId('openTeaCabinet').onclick = () => openTeaCabinet();
+byId('dianchaExit').onclick = openTeaRoom;
+byId('openDiancha').onclick = () => {
+  sound();
+  leaveShop('diancha');
+  const portrait = outfits.find(outfit => outfit.id === wardrobe.worn).portrait;
+  dianchaFrame.srcdoc = assets.diancha.replace('__TEA_HERO__',portrait);
+  dianchaFrame.focus();
+};
+window.addEventListener('message',event => {
+  if (phase === 'diancha' && event.source === dianchaFrame.contentWindow && event.data === 'liji:diancha-back') openTeaRoom();
+});
+const teaTiles = byId('teaTiles');
+function selectTea(tea, message = '') {
+  selectedTea = tea;
+  byId('teaBalance').textContent = state.coins + ' 文';
+  byId('teaDetails').hidden = !tea;
+  byId('teaStatus').textContent = message;
+  for (const card of teaTiles.children) {
+    card.setAttribute('aria-pressed',String(card.dataset.tea === tea?.id));
+    card.firstChild.textContent = '库存 ' + teaStock[card.dataset.tea];
+  }
+  if (!tea) return;
+  byId('teaName').textContent = tea.name;
+  byId('teaPortrait').src = assets.teas[tea.id];
+  byId('teaType').textContent = '种类：' + tea.type;
+  byId('teaDescription').textContent = tea.description;
+  const buy = byId('buyTea');
+  buy.disabled = state.coins < tea.price;
+  buy.textContent = buy.disabled ? '铜钱不足' : '买入 1 份 · ' + tea.price + ' 文';
+}
+for (const tea of teas) {
+  const card = document.createElement('button');
+  card.className = 'tea-tile';
+  card.dataset.tea = tea.id;
+  const count = document.createElement('span');
+  const art = document.createElement('img');
+  art.src = assets.teas[tea.id];
+  art.alt = '';
+  const name = document.createElement('strong');
+  name.textContent = tea.name;
+  card.append(count,art,name);
+  card.onclick = () => { sound(); selectTea(tea); };
+  teaTiles.append(card);
+}
+byId('buyTea').onclick = () => {
+  const tea = selectedTea;
+  if (phase !== 'tea-cabinet' || !tea || state.coins < tea.price) return;
+  sound();
+  state.coins -= tea.price;
+  state.spent += tea.price;
+  if (day.mode === 'open') day.costs += tea.price;
+  teaStock[tea.id]++;
+  save();
+  selectTea(tea,'已买入' + tea.name + '，库存 ' + teaStock[tea.id] + ' 份。');
+};
+byId('streetDoor').onclick = () => { sound(); leaveShop('street-map'); };
+function openYard() {
+  sound();
+  leaveShop('yard');
+  heroLayer('yardHero','walk');
+  byId(needsFirstDayOsmanthus() ? 'yardFlowers' : 'yardReturn').focus();
+}
+byId('yardButton').onclick = openYard;
+byId('yardReturn').onclick = openShop;
+const gathering = {
+  osmanthus:{title:'摘桂花',intro:assets.osmanthusIntro,frames:assets.osmanthusSteps,back:'yard',
+    actions:['拣一簇桂花','轻轻摘下','放进竹篮'],
+    prompts:['拨开叶片，选一簇金黄色的花。','捏住花梗，把小花轻轻摘下。','把手里的桂花放进竹篮。']},
+  lotus:{title:'荷塘',intro:assets.lotusIntro,frames:[...assets.lotusSteps,assets.lotusCG,...assets.lotusFinish],back:'street-map',
+    actions:['拨开荷叶','用小铲挖泥','把莲藕提起来','拿去清洗','洗掉泥沙','拿稳藕节','放进竹篮','收好带走'],
+    prompts:['从桥边走到浅水处，拨开荷叶。','用小铲慢慢松开藕节周围的泥。','握住露出来的藕节，小心提起。','莲藕出了泥，先带到清水边。','把莲藕浸进浅水，轻轻洗去泥沙。','提起莲藕，让泥水滴干。','把洗好的莲藕放进竹篮。','点一下竹篮，把莲藕带回小铺。']}
+};
+const outsideArt = byId('outsideArt');
+const outsideAction = byId('outsideAction');
+const float = byId('fishingFloat');
+let fishingTimer;
+function showOutside(title,art,text,label,action,motion) {
+  const hero = byId('outsideHero');
+  hero.hidden = !motion;
+  if (motion) heroLayer('outsideHero',motion);
+  outsideArt.src = art;
+  outsideArt.classList.toggle('panoramic',gathering.osmanthus.frames.includes(art));
+  const isFlowerIntro = art === assets.osmanthusIntro;
+  byId('gatherHotspot').hidden = !isFlowerIntro;
+  byId('gatherCount').hidden = !isFlowerIntro;
+  byId('gatherCount').textContent = pantry.osmanthus + ' 份';
+  byId('outsideTitle').textContent = title;
+  byId('outsideText').textContent = text;
+  outsideAction.textContent = label;
+  outsideAction.dataset.nextStep = String(day.number === 1 && label === '回后院' && day.collected === 'osmanthus');
+  outsideAction.onclick = action;
+}
+byId('gatherHotspot').onclick = () => outsideAction.click();
+function enterOutside(back) {
+  sound();
+  float.hidden = true;
+  float.classList.remove('ready');
+  leaveShop('outside');
+  byId('outsideReturn').onclick = () => {
+    clearTimeout(fishingTimer);
+    leaveShop(back);
+    if (back === 'yard') { heroLayer('yardHero','walk'); byId('yardReturn').focus(); }
+    else byId('destinations').focus();
+  };
+}
+function canCollect() { return day.mode === 'open' && !day.collected; }
+function collectionHint() {
+  return day.mode === 'rest' ? '先回小铺开启游戏日，今天才能采集。' : '今天的采集次数已用完。';
+}
+function finishCollection(id) {
+  if (!canCollect()) return;
+  pantry[id]++;
+  day.collected = id;
+  closeCompletedDay();
+  save();
+  if (day.mode === 'closed') openDaySummary();
+}
+function openGather(id) {
+  const activity = gathering[id];
+  enterOutside(activity.back);
+  const item = ingredientById[id];
+  const advanceGather = index => {
+    sound();
+    const last = index === activity.frames.length - 1;
+    const dressedScene = id === 'lotus' && index === 3 && wardrobe.worn !== 'default';
+    const art = dressedScene ? assets.lotusIntro : activity.frames[index];
+    showOutside(activity.title + ' · ' + (index+1) + '/' + activity.frames.length,art,activity.prompts[index],activity.actions[index],() => {
+      if (!last) { advanceGather(index+1); return; }
+      sound();
+      showOutside(activity.title,activity.frames[index],'获得 ' + item.name + ' 1 ' + item.unit + '，已放进食材货架。',activity.back === 'yard' ? '回后院' : '回地图',byId('outsideReturn').onclick);
+      finishCollection(id);
+    },dressedScene ? 'dig' : undefined);
+  };
+  const allowed = canCollect();
+  const separateHero = id === 'osmanthus' && wardrobe.worn !== 'default';
+  const intro = separateHero ? assets.yard : activity.intro;
+  showOutside(activity.title,intro,allowed ? (id === 'lotus' ? '沿桥边走到荷叶旁，可以挖莲藕。' : '桂花开了，摘一些带回小铺。') : collectionHint(),
+    allowed ? (id === 'lotus' ? '挖藕' : '开始采摘') : '返回',allowed ? () => advanceGather(0) : byId('outsideReturn').onclick,
+    id === 'lotus' ? 'dig' : separateHero ? 'pick' : undefined);
+}
+byId('yardFlowers').onclick = () => openGather('osmanthus');
+byId('yardFishing').onclick = () => {
+  enterOutside('yard');
+  const cast = () => {
+    if (!canCollect()) return;
+    sound();
+    float.hidden = false;
+    float.classList.remove('ready');
+    showOutside('桥边钓鱼',assets.yard,'先等浮漂变成金色。','提竿',() => {
+      byId('outsideText').textContent = '鱼还没咬钩，再等一会儿。';
+    },'fish');
+    fishingTimer = setTimeout(() => {
+      float.classList.add('ready');
+      showOutside('桥边钓鱼',assets.yard,'鱼咬钩了！','提竿',() => {
+        sound();
+        float.hidden = true;
+        showOutside('桥边钓鱼',assets.yard,'钓到河鱼 1 条，已放进食材货架。','回后院',byId('outsideReturn').onclick,'fish');
+        finishCollection('fish');
+      },'fish');
+    },1250);
+  };
+  const allowed = canCollect();
+  showOutside('桥边钓鱼',assets.yard,allowed ? '从桥边把鱼线抛向水面。' : collectionHint(),allowed ? '抛竿' : '回后院',allowed ? cast : byId('outsideReturn').onclick,'fish');
+};
+byId('bridgeHotspot').onclick = () => byId('yardFishing').click();
+byId('treeHotspot').onclick = () => byId('yardFlowers').click();
+const flowerGallery = byId('flowerGallery');
+function openFlowerGallery() {
+  sound();
+  flowerGallery.showModal();
+}
+for (const [name,src] of Object.entries(assets.flowers)) {
+  const card = document.createElement('figure');
+  card.className = 'flower-cell';
+  const art = document.createElement('img');
+  art.src = src;
+  art.alt = '';
+  const caption = document.createElement('figcaption');
+  caption.textContent = name;
+  card.append(art,caption);
+  byId('flowerCards').append(card);
+}
+byId('closeFlowerGallery').onclick = () => flowerGallery.close();
+function openClothesShop() {
+  sound();
+  leaveShop('clothes-shop');
+  byId('clothesMap').focus();
+}
+byId('clothesMap').onclick = () => { sound(); leaveShop('street-map'); byId('destinations').children[1].focus(); };
+byId('buyBack').onclick = byId('fitBack').onclick = openClothesShop;
+
+let selectedOutfit = outfits[1];
+const buyChoices = byId('buyOutfitChoices');
+function renderOutfitPurchase() {
+  byId('clothesCoins').textContent = state.coins + ' 文';
+  byId('buyDate').textContent = '第 ' + day.number + ' 游戏日';
+  for (const button of buyChoices.children) {
+    button.setAttribute('aria-pressed',String(button.dataset.outfit === selectedOutfit.id));
+    button.querySelector('.ownership').hidden = !wardrobe.owned.has(button.dataset.outfit);
+  }
+  byId('outfitName').textContent = selectedOutfit.name;
+  const image = byId('outfitItem');
+  image.src = selectedOutfit.item;
+  image.alt = selectedOutfit.name;
+  const owned = wardrobe.owned.has(selectedOutfit.id);
+  byId('outfitPrice').textContent = '★'.repeat(selectedOutfit.stars) + ' · ' + selectedOutfit.price + ' 文';
+  const button = byId('confirmOutfitBuy');
+  button.disabled = owned || state.coins < selectedOutfit.price;
+  button.textContent = owned ? '已拥有' : button.disabled ? '铜钱不足' : '购买 ' + selectedOutfit.name;
+}
+for (const outfit of outfits.slice(1)) {
+  const card = document.createElement('button');
+  card.className = 'buy-choice';
+  card.dataset.outfit = outfit.id;
+  const image = document.createElement('img');
+  image.src = outfit.item;
+  image.alt = '';
+  const name = document.createElement('span');
+  name.textContent = outfit.name;
+  const owned = document.createElement('span');
+  owned.className = 'ownership';
+  owned.textContent = '已拥有';
+  card.append(image,owned,name);
+  card.onclick = () => {
+    sound();
+    selectedOutfit = outfit;
+    byId('outfitPurchaseMessage').textContent = '';
+    renderOutfitPurchase();
+  };
+  buyChoices.append(card);
+}
+byId('enterOutfitBuy').onclick = () => {
+  sound();
+  leaveShop('clothes-buy');
+  byId('outfitPurchaseMessage').textContent = '';
+  renderOutfitPurchase();
+  buyChoices.querySelector('[aria-pressed=true]').focus();
+};
+byId('confirmOutfitBuy').onclick = () => {
+  if (phase !== 'clothes-buy' || wardrobe.owned.has(selectedOutfit.id) || state.coins < selectedOutfit.price) return;
+  sound();
+  state.coins -= selectedOutfit.price;
+  state.spent += selectedOutfit.price;
+  wardrobe.owned.add(selectedOutfit.id);
+  save();
+  renderOutfitPurchase();
+  byId('outfitPurchaseMessage').textContent = '已购入' + selectedOutfit.name + '。返回服装铺后可进试衣间换上。';
+  byId('buyBack').focus();
+};
+
+const fitChoices = byId('fitChoices');
+function renderFitting() {
+  const worn = outfits.find(outfit => outfit.id === wardrobe.worn);
+  const hero = byId('fittingHero');
+  hero.src = worn.portrait;
+  hero.alt = '穿着' + worn.name + '的栗叽';
+  byId('wornLabel').textContent = '当前穿着 · ' + worn.name;
+  for (const card of fitChoices.children) {
+    const owned = wardrobe.owned.has(card.dataset.outfit);
+    card.disabled = !owned;
+    card.querySelector('small').textContent = owned ? (card.dataset.outfit === worn.id ? '穿着中' : '可试穿') : '未购买';
+    card.setAttribute('aria-pressed',String(card.dataset.outfit === worn.id));
+  }
+}
+for (const outfit of outfits) {
+  const card = document.createElement('button');
+  card.dataset.outfit = outfit.id;
+  const image = document.createElement('img');
+  image.src = outfit.item ?? outfit.portrait;
+  image.alt = '';
+  const name = document.createElement('strong');
+  name.textContent = outfit.name;
+  const rating = document.createElement('span');
+  rating.className = 'stars';
+  rating.ariaLabel = outfit.stars + ' 星';
+  rating.textContent = '★'.repeat(outfit.stars);
+  card.append(image,name,rating,document.createElement('small'));
+  card.onclick = () => {
+    if (phase !== 'fitting' || !wardrobe.owned.has(outfit.id)) return;
+    sound();
+    wardrobe.worn = outfit.id;
+    save();
+    renderFitting();
+  };
+  fitChoices.append(card);
+}
+byId('enterFitting').onclick = () => {
+  sound();
+  leaveShop('fitting');
+  renderFitting();
+  fitChoices.querySelector('[aria-pressed=true]').focus();
+};
+
+let step = 0;
+let outcomeBusy = false;
+let gesture = null;
+let meterStart = 0;
+let meterFrame;
+const labels = ['把栗蓉拖到面皮中央，让面皮收口。','按住面团往上拉，捏出桃尖。','把成形的桃包拖进右边的蒸笼。','指针进入金色区时，点右下角「停火出锅」。'];
+function renderKitchen() {
+  byId('instruction').textContent = labels[step];
+  byId('stepLabel').textContent = step < 3 ? '第 ' + (step + 1) + ' 步 / 共 3 步' : '';
+  byId('closeKitchen').disabled = outcomeBusy;
+  byId('timing').hidden = step !== 3;
+  byId('stopPeachHeat').hidden = step !== 3;
+  paste.hidden = step !== 0;
+  paste.classList.toggle('movable',step === 0);
+  dough.disabled = step === 0 || step >= 3;
+  dough.classList.toggle('movable',step === 1 || step === 2);
+  dough.hidden = step === 3;
+  dough.querySelector('img').src = [assets.wrapper,assets.ball,assets.bun,assets.bun][step];
+  dough.querySelector('img').classList.toggle('raw-bun',step === 2);
+  lid.hidden = step !== 3;
+  byId('dropMark').hidden = step === 1 || step >= 3;
+  byId('dropMark').classList.toggle('steamer-target',step === 2);
+}
+function missingMaterial(recipe) {
+  return Object.keys(recipe.materials).find(id => materialCount(id) < recipe.materials[id]);
+}
+function materialCount(id) { return id === 'longjing' ? teaStock.longjing : pantry[id]; }
+function settleRecipe(recipe,quality) {
+  if (missingMaterial(recipe)) {
+    hint.textContent = '库存不足，请补齐食材后重新制作。';
+    return;
+  }
+  for (const [id,quantity] of Object.entries(recipe.materials)) {
+    if (id === 'longjing') teaStock[id] -= quantity;
+    else pantry[id] -= quantity;
+  }
+  if (quality !== '失败') {
+    day.cooked = true;
+    for (let i = 0; i < recipe.batch; i++) goods.push({id:recipe.id,quality});
+    state.buns = goods.length;
+    if (phase === 'waiting') updateOrderDish();
+  }
+  hint.textContent = quality === '失败' ? '这次制作失败了，可以再试一次。' : recipe.name + '已入柜，可以给街坊上菜。';
+  save();
+  showSettlement(quality,recipe);
+}
+function openKitchen() {
+  if (kitchen.open || info.open) return;
+  const missing = missingMaterial(peach);
+  if (missing) { openMarket(missing,'当前缺少' + ingredientById[missing].name + '。'); return; }
+  heroLayer('kitchenHero','serve');
+  sound();
+  step = 0;
+  renderKitchen();
+  kitchen.showModal();
+}
+function meterPosition(now) {
+  const elapsed = Math.max(0, now - meterStart) / (reducedMotion.matches ? 2300 : 1550);
+  return 1 - Math.abs((elapsed % 2) - 1);
+}
+function drawMeter(now) {
+  byId('needle').style.left = (100 * meterPosition(now)) + '%';
+  meterFrame = requestAnimationFrame(drawMeter);
+}
+function advance() {
+  if (!kitchen.open) return;
+  sound();
+  if (step === 3) {
+    const distance = Math.abs(meterPosition(performance.now()) - .5);
+    const outcome = distance <= .07 ? '美味' : distance <= .25 ? '普通' : '失败';
+    cancelAnimationFrame(meterFrame);
+    steam.classList.remove('active');
+    outcomeBusy = false;
+    kitchen.close();
+    settleRecipe(peach,outcome);
+    return;
+  }
+  if (step < 2) {
+    step++;
+    renderKitchen();
+    dough.classList.remove('pinch');
+    void dough.offsetWidth;
+    dough.classList.add('pinch');
+    return;
+  }
+  if (missingMaterial(peach)) return;
+  step = 3;
+  outcomeBusy = true;
+  renderKitchen();
+  steam.classList.add('active');
+  byId('stopPeachHeat').focus();
+  meterStart = performance.now();
+  drawMeter(meterStart);
+}
+function showSettlement(quality,recipe) {
+  const badge = byId('qualityBadge');
+  badge.textContent = quality;
+  badge.dataset.quality = quality;
+  const food = byId('resultFood');
+  food.src = recipe.image;
+  food.alt = quality + '的' + recipe.name;
+  food.classList.toggle('failed',quality === '失败');
+  byId('resultSummary').textContent = quality === '失败' ? '材料已消耗，这一批无法出售。' : recipe.batch + ' 份' + recipe.name + '已放进甜品柜。';
+  const guide = quality !== '失败' && needsFirstDayOsmanthus();
+  byId('gatherAfterCooking').hidden = !guide;
+  if (guide) byId('resultSummary').textContent += ' 接下来去后院摘桂花。接待 8 位客人并采集 1 次后，今天就结算。';
+  settlement.showModal();
+}
+byId('finishCooking').onclick = () => settlement.close();
+byId('gatherAfterCooking').onclick = () => { settlement.close(); openYard(); };
+function resetGesture() {
+  if (!gesture) return;
+  gesture.source.style.transform = '';
+  gesture.source.style.zIndex = '';
+  gesture = null;
+}
+for (const source of [paste,dough]) {
+  source.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || gesture || outcomeBusy || step >= 3 || source !== (step === 0 ? paste : dough)) return;
+    gesture = {source, pointerId:e.pointerId, x:e.clientX, y:e.clientY};
+    byId('board').setPointerCapture(e.pointerId);
+    source.style.zIndex = '5';
+  });
+}
+const board = byId('board');
+board.addEventListener('pointermove', e => {
+  if (gesture?.pointerId !== e.pointerId) return;
+  const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+  gesture.source.style.transform = step === 1
+    ? 'scale(' + (1 - Math.min(.22,Math.max(0,-dy)/240)) + ',' + (1 + Math.min(.4,Math.max(0,-dy)/145)) + ')'
+    : 'translate(' + dx + 'px,' + dy + 'px)';
+});
+board.addEventListener('pointerup', e => {
+  if (gesture?.pointerId !== e.pointerId) return;
+  const target = (step === 0 ? dough : basket).getBoundingClientRect();
+  const inTarget = e.clientX >= target.left && e.clientX <= target.right && e.clientY >= target.top && e.clientY <= target.bottom;
+  const movedUp = gesture.y - e.clientY >= 16;
+  resetGesture();
+  if (step === 1 ? movedUp : inTarget) advance();
+});
+for (const type of ['pointercancel','lostpointercapture']) {
+  board.addEventListener(type, e => { if (gesture?.pointerId === e.pointerId) resetGesture(); });
+}
+kitchen.addEventListener('cancel', e => { if (outcomeBusy) e.preventDefault(); });
+kitchen.addEventListener('close',resetGesture);
+byId('stopPeachHeat').onclick = advance;
+byId('closeKitchen').onclick = () => { if (!outcomeBusy) kitchen.close(); };
+
+function showInfo(title, text, label, action) {
+  if (info.open || kitchen.open) return;
+  byId('infoTitle').textContent = title;
+  byId('infoText').textContent = text;
+  byId('placePreview').hidden = true;
+  const button = byId('infoAction');
+  button.hidden = !action;
+  button.textContent = label ?? '';
+  button.onclick = action ?? null;
+  info.showModal();
+}
+function showPlace(name, description, [x,y,w,h]) {
+  sound();
+  showInfo(name,description);
+  const preview = byId('placePreview');
+  const art = preview.querySelector('img');
+  art.src = assets.map;
+  Object.assign(art.style,{width:10000/w+'%',height:10000/h+'%',left:-100*x/w+'%',top:-100*y/h+'%'});
+  preview.hidden = false;
+}
+const inventory = byId('inventory');
+inventory.style.setProperty('--inventory-art','url("' + assets.ingredientReference + '")');
+const ingredientShelves = byId('ingredientShelves');
+let selectedIngredient = 'lotus';
+const ingredientCards = new Map();
+function ingredientArt(item, box = item.box) {
+  const frame = document.createElement('span');
+  frame.className = 'ingredient-art';
+  frame.ariaHidden = 'true';
+  if (assets.produce[item.id]) {
+    const image = document.createElement('img');
+    image.className = 'produce-art';
+    image.src = assets.produce[item.id];
+    image.alt = '';
+    frame.append(image);
+  } else if (box) {
+    const [x,y,w,h] = box;
+    const image = document.createElement('img');
+    image.src = assets.ingredientReference;
+    image.alt = '';
+    Object.assign(image.style,{width:10000/w+'%',height:10000/h+'%',left:-100*x/w+'%',top:-100*y/h+'%'});
+    frame.append(image);
+  } else {
+    const symbol = document.createElement('span');
+    symbol.className = 'ingredient-symbol';
+    symbol.textContent = item.symbol;
+    frame.append(symbol);
+  }
+  return frame;
+}
+function appendDefinition(list,label,value) {
+  const dt = document.createElement('dt');
+  const dd = document.createElement('dd');
+  dt.textContent = label;
+  dd.textContent = value;
+  list.append(dt,dd);
+}
+function selectIngredient(id) {
+  selectedIngredient = id;
+  byId('inventoryMoney').textContent = state.coins + ' 文';
+  byId('inventoryDate').textContent = '第 ' + day.number + ' 游戏日';
+  const item = ingredientById[id];
+  for (const [key,{card,count}] of ingredientCards) {
+    const ingredient = ingredientById[key];
+    card.setAttribute('aria-pressed',String(key === id));
+    count.textContent = pantry[key] + ' ' + ingredient.unit;
+  }
+  const detail = byId('ingredientDetail');
+  const title = document.createElement('h3');
+  title.textContent = item.name;
+  const description = document.createElement('dl');
+  appendDefinition(description,'描述',item.description);
+  appendDefinition(description,'来源',item.source);
+  appendDefinition(description,'钱袋',state.coins + ' 文');
+  const buy = document.createElement('button');
+  buy.id = 'buyIngredient';
+  buy.className = 'primary';
+  const price = document.createElement('span');
+  price.textContent = '1 ' + item.unit + ' · ' + item.price + ' 文';
+  buy.append('市场买入',price);
+  buy.disabled = state.coins < item.price;
+  buy.onclick = () => {
+    if (state.coins < item.price) return;
+    sound();
+    state.coins -= item.price;
+    state.spent += item.price;
+    if (day.mode === 'open') day.costs += item.price;
+    pantry[id]++;
+    save();
+    selectIngredient(id);
+    (byId('buyIngredient').disabled ? ingredientCards.get(id).card : byId('buyIngredient')).focus();
+    byId('purchaseMessage').textContent = '已买入 ' + item.name + '，现有 ' + pantry[id] + ' ' + item.unit + '。';
+  };
+  const art = ingredientArt(item);
+  art.hidden = id === 'lotus';
+  detail.replaceChildren(title,art,description,buy);
+}
+let shoppingRecipe;
+function openMarket(id = selectedIngredient, prefix = '', recipe = null) {
+  sound();
+  shoppingRecipe = recipe;
+  byId('inventoryHint').textContent = prefix || '上下滑动货架，点选食材查看详情。';
+  byId('purchaseMessage').textContent = '';
+  selectIngredient(id);
+  inventory.showModal();
+  ingredientCards.get(id).card.scrollIntoView({block:'nearest'});
+}
+for (const [index,item] of ingredients.entries()) {
+  const card = document.createElement('button');
+  card.className = 'ingredient-card illustrated' + (assets.produce[item.id] ? ' fresh-tile' : '');
+  const count = document.createElement('span');
+  count.className = 'ingredient-count';
+  const name = document.createElement('strong');
+  name.textContent = item.name;
+  const tiles = [11.8,30.4,48.9];
+  const tile = item.box ? [tiles[index % 3],index < 3 ? 27.7 : 54,18.4,26] : undefined;
+  card.append(count,ingredientArt(item,tile),name);
+  card.onclick = () => { sound(); byId('purchaseMessage').textContent = ''; selectIngredient(item.id); };
+  ingredientCards.set(item.id,{card,count});
+  ingredientShelves.append(card);
+}
+for (let index = ingredients.length; index % 3; index++) {
+  const empty = document.createElement('span');
+  empty.className = 'empty-shelf';
+  empty.ariaHidden = 'true';
+  ingredientShelves.append(empty);
+}
+byId('closeInventory').onclick = () => inventory.close();
+for(const button of inventory.querySelectorAll('[data-target]')){
+  button.onclick = () => { inventory.close(); byId(button.dataset.target).click(); };
+}
+byId('inventorySound').onclick = toggleSound;
+byId('inventorySettings').onclick = () => { inventory.close(); byId('home').click(); };
+byId('shelfUp').onclick = () => ingredientShelves.scrollBy({top:-ingredientShelves.clientHeight/2,behavior:'smooth'});
+byId('shelfDown').onclick = () => ingredientShelves.scrollBy({top:ingredientShelves.clientHeight/2,behavior:'smooth'});
+function toggleSound() {
+  state.sound = !soundEnabledForPage || !state.sound;
+  soundEnabledForPage = state.sound;
+  syncMusic();
+  sound();
+  save();
+}
+paste.querySelector('img').src = assets.paste;
+basket.querySelector('img').src = assets.basket;
+lid.querySelector('img').src = assets.lid;
+byId('start').onclick = openShop;
+byId('home').onclick = () => showInfo('小铺设置','铜钱、备料和柜内成品会保存在当前浏览器。','返回封面',() => { info.close(); openCover(); });
+byId('shopSound').onclick = toggleSound;
+byId('coverSound').onclick = () => {
+  const tip = byId('coverSoundTip');
+  if (tip.hidden) {
+    toggleSound();
+    return;
+  }
+  tip.hidden = true;
+  byId('coverSound').removeAttribute('aria-describedby');
+  state.sound = true;
+  soundEnabledForPage = true;
+  syncMusic();
+  save();
+};
+byId('coverHelp').onclick = () => showInfo('试玩说明','开店后，等街坊到柜台点单。在灶台动手做桃包，出锅后交给客人。做好的桃包和铜钱会保存在本机。');
+byId('infoClose').onclick = () => info.close();
+byId('cook').onclick = () => openMenu(phase === 'waiting' ? requestedDish : null);
+byId('market').onclick = () => openMarket();
+byId('decor').onclick = () => showInfo('堂屋布置','桌椅和陈设沿用原店铺画面。');
+const accountBook = byId('accountBook');
+byId('ledger').onclick = () => {
+  const stats = byId('ledgerStats');
+  stats.replaceChildren();
+  appendDefinition(stats,'已售甜品',state.sold + ' 份');
+  appendDefinition(stats,'营收',totalRevenue + ' 文');
+  appendDefinition(stats,'进货',state.spent + ' 文');
+  appendDefinition(stats,'现钱',state.coins + ' 文');
+  accountBook.showModal();
+};
+byId('closeLedger').onclick = () => accountBook.close();
+const displayCase = byId('displayCase');
+const menu = byId('menu');
+function renderShelves(shelves, preview = false) {
+  shelves.replaceChildren();
+  const rowCount = preview ? 2 : Math.max(2, Math.ceil(goods.length / 9));
+  for (let row = 0; row < rowCount; row++) {
+    const shelf = document.createElement(preview ? 'span' : 'div');
+    shelf.className = 'shelf';
+    shelf.ariaLabel = '第 ' + (row + 1) + ' 排';
+    for (let column = 0; column < 9; column++) {
+      const slot = document.createElement(preview ? 'span' : 'div');
+      const item = goods[row * 9 + column];
+      const quality = item?.quality;
+      slot.className = quality === '美味' ? 'slot good' : 'slot';
+      if (quality) {
+        const img = document.createElement('img');
+        const recipe = recipeById[item.id];
+        img.src = recipe.image;
+        img.alt = preview ? '' : quality + '的' + recipe.name;
+        slot.append(img);
+      }
+      shelf.append(slot);
+    }
+    shelves.append(shelf);
+  }
+}
+function openCase() {
+  byId('caseCount').textContent = goods.length + ' 只可售 · 每排 9 个 · 金边为美味';
+  renderShelves(byId('shelves'));
+  displayCase.showModal();
+}
+function openMenu(initialRecipe) {
+  const list = byId('menuItems');
+  const details = byId('recipeDetails');
+  details.hidden = true;
+  list.replaceChildren();
+  const showRecipe = recipe => {
+    const heading = document.createElement('h3');
+    heading.textContent = '每批所需材料 · 每份售价 ' + recipe.price + ' 文';
+    const materials = document.createElement('dl');
+    for (const [id,amount] of Object.entries(recipe.materials)) {
+      const item = id === 'longjing' ? {name:'龙井',unit:'份'} : ingredientById[id];
+      appendDefinition(materials,item.name,amount + ' ' + item.unit + '（库存 ' + materialCount(id) + ' ' + item.unit + '）');
+    }
+    const action = document.createElement('button');
+    action.className = 'primary';
+    const locked = !unlockedRecipes.has(recipe.id);
+    const missing = missingMaterial(recipe);
+    action.textContent = locked ? '解锁菜谱 · ' + recipe.unlock + ' 文' : missing ? '补齐食材' : '开始制作';
+    action.disabled = locked && state.coins < recipe.unlock;
+    if (action.disabled) action.textContent += '（铜钱不足）';
+    action.onclick = () => {
+      if (!unlockedRecipes.has(recipe.id)) {
+        if (state.coins < recipe.unlock) return;
+        state.coins -= recipe.unlock;
+        state.spent += recipe.unlock;
+        unlockedRecipes.add(recipe.id);
+        save();
+        list.querySelector('[data-recipe="'+recipe.id+'"] small').textContent = '★★★ · 已解锁';
+        showRecipe(recipe);
+        details.querySelector('button').focus();
+        return;
+      }
+      menu.close();
+      startRecipe(recipe);
+    };
+    details.replaceChildren(heading,materials,action);
+    details.hidden = false;
+    details.scrollIntoView({block:'nearest'});
+  };
+  for (const recipe of recipes) {
+    const entry = document.createElement('button');
+    entry.className = 'menu-entry recipe-card';
+    const dish = document.createElement('img');
+    dish.src = recipe.image;
+    dish.alt = '';
+    const title = document.createElement('strong');
+    title.textContent = recipe.name;
+    const status = document.createElement('small');
+    status.className = 'stars';
+    status.textContent = '★'.repeat(recipe.stars) + (recipe.unlock ? (unlockedRecipes.has(recipe.id) ? ' · 已解锁' : ' · 50 文解锁') : '');
+    entry.dataset.recipe = recipe.id;
+    entry.append(dish,title,status);
+    entry.onclick = () => showRecipe(recipe);
+    list.append(entry);
+  }
+  menu.showModal();
+  if (recipeById[initialRecipe]) showRecipe(recipeById[initialRecipe]);
+}
+const recipeKitchen = byId('recipeKitchen');
+let recipeFrame;
+function recipeGesture(work,prompt,kind,action,tool,advanceStep,ingredient=assets.wrapper,isRaw=false,greenDough='') {
+  const guidance = {circle:'在虚线圈上按住画一整圈。',roll:'按住工具沿虚线来回拖动两次。',slice:'按住工具沿虚线，从上往下划两刀。',drag:'把左侧食材拖到中央虚线圈里。'};
+  prompt.textContent = action + '。' + guidance[kind];
+  const station = document.createElement('div');
+  station.className = 'recipe-station';
+  station.dataset.gesture = kind;
+  const bowl = document.createElement('img');
+  bowl.src = kind === 'drag' ? tool : greenDough === 'surface' ? assets.ball : assets.cookTools.batter;
+  if (greenDough === 'surface') bowl.className = 'green-dough';
+  bowl.alt = '';
+  const guide = document.createElement('span');
+  guide.className = 'track-guide';
+  const mover = document.createElement('img');
+  mover.className = 'moving-tool';
+  mover.src = kind === 'drag' ? ingredient : tool;
+  if (greenDough === 'ingredient') mover.classList.add('green-dough');
+  if (isRaw) mover.style.filter = 'saturate(.38) brightness(1.12)';
+  mover.alt = '';
+  mover.hidden = kind === 'circle' && (tool === assets.cookTools.batter || greenDough === 'surface');
+  station.append(bowl,guide,mover);
+  const meter = document.createElement('progress');
+  meter.className = 'recipe-meter';
+  meter.max = 1;
+  meter.value = 0;
+  meter.ariaLabel = action + '进度';
+  work.append(station,meter);
+  let pointer, angle, rotation = 0, distance = 0, cuts = 0, oldX, oldY, cutStart;
+  const position = event => {
+    const bounds = station.getBoundingClientRect();
+    return [(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height];
+  };
+  let completed = false;
+  function done() {
+    if (completed) return;
+    completed = true;
+    pointer = undefined;
+    sound();
+    advanceStep();
+  }
+  station.onpointerdown = event => {
+    if (completed || pointer !== undefined || event.button !== 0) return;
+    const [x,y] = position(event);
+    if (kind === 'drag' && x > .29) return;
+    pointer = event.pointerId;
+    station.setPointerCapture(pointer);
+    [oldX,oldY,cutStart] = [x,y,y];
+    angle = Math.atan2(y-.5,x-.5);
+    event.preventDefault();
+  };
+  station.onpointermove = event => {
+    if (event.pointerId !== pointer) return;
+    const [x,y] = position(event);
+    mover.style.left = Math.max(0,Math.min(72,x*100-14))+'%';
+    mover.style.top = Math.max(0,Math.min(48,y*100-26))+'%';
+    if (kind === 'circle') {
+      const a = Math.atan2(y-.5,x-.5);
+      const delta = Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
+      if (Math.hypot(x-.5,y-.5)>.12 && Math.abs(delta)<1.3) rotation += delta;
+      angle = a;
+      meter.value = Math.min(1,Math.abs(rotation)/(Math.PI*1.75));
+    } else if (kind === 'roll') {
+      if (Math.abs(y-.5)<.31) distance += Math.abs(x-oldX);
+      meter.value = Math.min(1,distance/2.5);
+    }
+    [oldX,oldY] = [x,y];
+    if (meter.value === 1) done();
+  };
+  station.onpointerup = event => {
+    if (event.pointerId !== pointer) return;
+    pointer = undefined;
+    const [x,y] = position(event);
+    if (kind === 'drag' && x>.33 && x<.77 && y>.13 && y<.89) done();
+    else if (kind === 'slice' && x>.23 && x<.77 && cutStart<.43 && y-cutStart>.27) {
+      meter.value = ++cuts/2;
+      if (cuts === 2) done();
+    }
+    mover.style.left = '';
+    mover.style.top = '';
+  };
+  station.onpointercancel = () => { pointer = undefined; mover.style.left = ''; mover.style.top = ''; };
+}
+function startRecipe(recipe) {
+  if (!unlockedRecipes.has(recipe.id)) return;
+  const shortages = Object.entries(recipe.materials).map(([id,needed]) => ({
+    id, item:ingredientById[id] ?? teas.find(tea => tea.id === id),
+    amount:needed-materialCount(id)
+  })).filter(({amount}) => amount > 0);
+  if (shortages.length) {
+    const items = shortages.map(({item,amount}) => item.name+' × '+amount).join('、');
+    const first = shortages[0].id;
+    showInfo('所缺食材',items+'。请到货架逐项购买。'+(shortages.some(({id}) => id === 'longjing') ? '龙井在茶铺出售。' : ''),'去采购',() => {
+      info.close();
+      if (first === 'longjing') openTeaCabinet(teas.find(tea => tea.id === first));
+      else openMarket(first,items,recipe);
+    });
+    info.dataset.ingredientOrder = 'true';
+    info.addEventListener('close',() => { if (!info.open) delete info.dataset.ingredientOrder; },{once:true});
+    return;
+  }
+  if (recipe === peach) { openKitchen(); return; }
+  let quality = '普通';
+  byId('recipeKitchenTitle').textContent = recipe.name;
+  heroLayer('recipeHero','serve');
+  byId('recipePreview').src = recipe.image;
+  recipeKitchen.showModal();
+  let lastRenderedStep = -1;
+  function render(index) {
+    if (!recipeKitchen.open || index <= lastRenderedStep) return;
+    lastRenderedStep = index;
+    if (index === recipe.steps.length || quality === '失败') {
+      recipeKitchen.close();
+      settleRecipe(recipe,quality);
+      return;
+    }
+    const [action,mechanic,tool,ingredient] = recipe.steps[index];
+    const stopHeat = byId('stopRecipeHeat');
+    stopHeat.hidden = mechanic !== 'heat';
+    stopHeat.onclick = null;
+    byId('recipeProgress').textContent = '第 ' + (index+1) + ' 步 / 共 ' + recipe.steps.length + ' 步';
+    const prop = byId('recipeProp');
+    const art = assets.cookTools[tool] ?? ({wrapper:assets.wrapper,steamer:assets.basket,paste:assets.paste}[tool] || (mechanic === 'heat' ? assets.cookTools.pot : assets.ball));
+    prop.src = art;
+    prop.hidden = ['circle','roll','slice','drag'].includes(mechanic) || tool === 'mortar';
+    prop.parentElement.style.gridTemplateColumns = prop.hidden ? '1fr' : '';
+    const work = byId('recipeWork');
+    work.replaceChildren();
+    const prompt = byId('recipePrompt');
+    const makeButton = (text,parent=work) => {
+      const button = document.createElement('button');
+      button.className = 'primary';
+      button.textContent = text;
+      parent.append(button);
+      return button;
+    };
+    const pulse = () => {
+      sound();
+      if (!reducedMotion.matches) prop.animate([{scale:'.93'},{scale:'1.05'},{scale:'1'}],{duration:220});
+    };
+    if (mechanic === 'heat') {
+      prompt.textContent = '指针进入金色区时，点右下角「关火」。';
+      const track = document.createElement('div');
+      track.className = 'quality-track';
+      const needle = document.createElement('span');
+      needle.id = 'recipeNeedle';
+      needle.style.cssText = 'position:absolute;top:-6px;bottom:-6px;width:4px;background:#fff9e5;border:1px solid #5d3128';
+      const width = recipe.stars === 3 ? 4 : 7;
+      track.style.background = 'linear-gradient(90deg,#b66b65 0 25%,#f5d292 25% '+(50-width)+'%,#f3a336 '+(50-width)+'% '+(50+width)+'%,#f5d292 '+(50+width)+'% 75%,#b66b65 75%)';
+      track.append(needle);
+      work.append(track);
+      const start = performance.now();
+      const position = now => 1 - Math.abs(((now-start)/(reducedMotion.matches ? 2600 : recipe.stars === 3 ? 1200 : 1550)) % 2 - 1);
+      const draw = now => {
+        needle.style.left = 100*position(now)+'%';
+        recipeFrame = requestAnimationFrame(draw);
+      };
+      recipeFrame = requestAnimationFrame(draw);
+      stopHeat.onclick = () => {
+        cancelAnimationFrame(recipeFrame);
+        const distance = Math.abs(position(performance.now())-.5);
+        quality = distance <= width/100 ? '美味' : distance <= .25 ? '普通' : '失败';
+        pulse();
+        render(index+1);
+      };
+    } else if (['circle','roll','slice','drag'].includes(mechanic)) {
+      const moving = {raw:recipe.image,paste:assets.paste,batter:assets.cookTools.batter,greenDough:assets.ball}[ingredient];
+      const greenDough = tool === 'greenDough' ? 'surface' : ingredient === 'greenDough' ? 'ingredient' : '';
+      recipeGesture(work,prompt,mechanic,action,art,() => render(index+1),moving,ingredient === 'raw',greenDough);
+    } else {
+      let done = 0;
+      const count = mechanic ?? 1;
+      prompt.textContent = count > 1 ? '连续操作 ' + count + ' 次。' : action + '，然后进入下一步。';
+      const button = makeButton(action);
+      {
+        button.className = 'recipe-pestle tool-control';
+        prop.hidden = true;
+        prop.parentElement.style.gridTemplateColumns = '1fr';
+        const pestle = document.createElement('img');
+        pestle.src = art;
+        pestle.alt = '';
+        const caption = document.createElement('span');
+        caption.textContent = action + ' · 0/' + count;
+        button.replaceChildren(pestle,caption);
+      }
+      button.onclick = () => {
+        pulse();
+        const toolArt = button.querySelector('img');
+        if (toolArt && !reducedMotion.matches) toolArt.animate([{translate:'0 -14%'},{translate:'0 8%'},{translate:'0 0'}],{duration:170});
+        if (++done === count) render(index+1);
+        else (button.querySelector('span') ?? button).textContent = action + ' · ' + done + '/' + count;
+      };
+    }
+  }
+  render(0);
+}
+byId('leaveRecipe').onclick = () => recipeKitchen.close();
+recipeKitchen.addEventListener('close',() => cancelAnimationFrame(recipeFrame));
+for (const panel of [displayCase,menu]) panel.querySelector('[data-close]').onclick = () => panel.close();
+byId('stockPill').onclick = openCase;
+byId('menuButton').onclick = openMenu;
+byId('serve').onclick = serve;
+
+let soundEnabledForPage = false;
+let music;
+let musicGroup;
+let musicScene;
+function stopMusic() {
+  if (!music) return;
+  music.pause();
+  music.removeAttribute('src');
+  music.load();
+  music = undefined;
+}
+function syncMusic(scene = game.classList[1]) {
+  if (!soundEnabledForPage || !state.sound || document.hidden) {
+    stopMusic();
+    return;
+  }
+  const group = scene === 'cover' ? 'title' : ['street-map','yard','outside'].includes(scene) ? 'outdoor' : 'indoor';
+  if (musicScene !== scene || !state.sound) {
+    stopMusic();
+    musicScene = scene;
+  }
+  musicGroup = group;
+  if (!state.sound || !assets.music?.[group]) return;
+  if (!music) {
+    music = new Audio();
+    music.loop = true;
+    music.volume = .55;
+    music.autoplay = true;
+    music.src = assets.music[group];
+  }
+  if (music.paused) music.play().catch(() => {});
+}
+document.addEventListener('visibilitychange',() => {
+  syncMusic();
+  if (document.hidden && sound.ctx) sound.ctx.suspend().catch(() => {});
+});
+addEventListener('pagehide',stopMusic);
+addEventListener('pageshow',() => syncMusic());
+syncMusic();
+
+const focusRing = document.createElement('div');
+focusRing.className = 'first-day-focus';
+focusRing.setAttribute('aria-hidden','true');
+const focusNote = document.createElement('p');
+focusNote.className = 'first-day-note';
+focusNote.setAttribute('role','status');
+let targets = [];
+let focusFrame;
+
+function firstDayStep(panel) {
+  if (game.classList.contains('cover')) return;
+  const point = (id,text) => [[byId(id)],text];
+  const dailyGoal = '每天接待 8 位客人、采集 1 次，两项完成后结算。';
+  if (panel?.id === 'info' && panel.dataset.ingredientOrder) {
+    return [[byId('infoText'),byId('infoClose'),byId('infoAction')],'查看缺料清单，再去食材货架采购。'];
+  }
+  if (!panel && day.number === 2 && mapTour < 3) {
+    if (game.classList.contains('shop')) return point('streetDoor','从右侧门出去，看看大地图上的店铺。');
+    if (game.classList.contains('street-map')) {
+      const locations = byId('destinations').children;
+      return [[locations[mapTour+1]],mapTourText[mapTour]];
+    }
+  }
+  if (day.number !== 1) return;
+  if (panel?.id === 'daySummary') return point('finishDay','查看今日收益，再点「结束今天」。');
+  if (!panel && game.classList.contains('shop') && day.mode === 'rest') return point('startDay',dailyGoal);
+  if (panel?.id === 'settlement') {
+    return byId('gatherAfterCooking').hidden
+      ? point('finishCooking','查看出锅品质，再回小铺继续。')
+      : point('gatherAfterCooking','第一批甜品已入柜。点「去后院摘桂花」，完成首日采集。');
+  }
+  if (panel?.id === 'kitchen') {
+    return step === 3
+      ? [[byId('timing'),byId('stopPeachHeat')],'指针进入金色区时，点右下角「停火出锅」。']
+      : [[byId('instruction'),byId('board')],labels[step]];
+  }
+  if (panel?.id === 'recipeKitchen') {
+    if (!byId('stopRecipeHeat').hidden) return [[byId('recipeWork'),byId('stopRecipeHeat')],'指针进入金色区时，点右下角「关火」。'];
+    return [[byId('recipePrompt'),panel.querySelector('.recipe-board')],'按照工作台上方的提示完成这一步。'];
+  }
+  if (panel?.id === 'menu') {
+    const detail = byId('recipeDetails');
+    if (!detail.hidden) return [[detail.querySelector('button')],'点这里制作订单甜品。缺材料时会打开食材货架。'];
+    const card = panel.querySelector('[data-recipe="'+(requestedDish ?? peach.id)+'"]');
+    return [[card],'先选中客人想买的甜品。'];
+  }
+  if (panel?.id === 'inventory' && shoppingRecipe) {
+    const buy = byId('buyIngredient');
+    const list = Object.entries(shoppingRecipe.materials).map(([id,needed]) => {
+      const remaining = needed-materialCount(id);
+      const name = ingredientById[id]?.name ?? '龙井（茶铺）';
+      return name+' '+(remaining > 0 ? '还缺 '+remaining : '已备齐');
+    }).join('、');
+    return [[ingredientShelves,buy,byId('closeInventory'),byId('shelfUp'),byId('shelfDown')],'采购清单｜'+list+'。'];
+  }
+  if (panel) return;
+  if (game.classList.contains('outside')) {
+    if (day.collected === 'osmanthus') return point('outsideAction','桂花已放进食材货架。点「回后院」，再回小铺。');
+    return;
+  }
+  if (game.classList.contains('yard')) {
+    if (day.mode !== 'open' || day.collected) return point('yardReturn','回小铺继续接待客人。');
+    if (needsFirstDayOsmanthus()) return point('yardFlowers','点左侧桂花树，跟着步骤摘一份桂花。');
+    return [[byId('yardFlowers'),byId('yardFishing')],'摘桂花或上桥钓鱼，选一项完成今天的采集。'];
+  }
+  if (!game.classList.contains('shop')) return;
+  if (day.mode === 'closed') return point('dayBoard','点营业牌查看今日结算。');
+  if (needsFirstDayOsmanthus() && (day.cooked || day.served > 0)) return point('yardButton','到后院摘桂花。'+dailyGoal);
+  if (!day.collected && day.served >= DAY_CUSTOMERS) return point('yardButton','今天已接待 8 位客人。去后院完成采集，就可以结算。');
+  if (phase !== 'waiting') return day.number === 1 && day.mode === 'open'
+    ? [[], '请稍候，街坊到柜台点单后会提示下一步。'] : undefined;
+  const dish = recipeById[requestedDish].name;
+  const patienceTip = day.number === 1 && turn === 0
+    ? ' 在小铺内等待超过 2 分钟，客人会自行离开。离开小铺期间暂停计时。' : '';
+  return goods.some(item => item.id === requestedDish)
+    ? point('serve','柜里有'+dish+'，点「递给街坊」。已接待 '+day.served+'/8 位。'+patienceTip)
+    : point('cook','客人想买'+dish+'。到灶台点「开始制作」。'+patienceTip);
+}
+
+function drawFirstDayFocus() {
+  focusFrame = undefined;
+  const panel = Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+  const [elements,text] = firstDayStep(panel) ?? [[], ''];
+  const boxes = elements.filter(Boolean).map(element => [element,element.getBoundingClientRect()])
+    .filter(([,box]) => box.width && box.height && box.bottom > 0 && box.top < innerHeight);
+  targets = boxes.map(([element]) => element);
+  focusRing.hidden = !targets.length;
+  focusNote.hidden = !text;
+  if (!text) return;
+
+  const parent = panel ?? document.body;
+  if (focusRing.parentNode !== parent) parent.append(focusRing,focusNote);
+  const target = targets[0]?.id;
+  const stage = panel?.id === 'daySummary' ? '今日结算'
+    : target === 'startDay' ? '准备营业'
+    : target === 'serve' ? '递给街坊'
+    : ['yardButton','yardFlowers','yardFishing','outsideAction','gatherAfterCooking','yardReturn'].includes(target) ? '今日采集'
+    : targets.length ? '甜品制作' : '等待点单';
+  focusNote.dataset.stage = stage;
+  if (focusNote.textContent !== text) focusNote.textContent = text;
+  if (!targets.length) {
+    const frame = game.getBoundingClientRect();
+    focusNote.style.boxSizing = 'border-box';
+    focusNote.style.maxWidth = Math.min(420,frame.width*.46)+'px';
+    focusNote.style.left = (Math.min(innerWidth,frame.right)-10-focusNote.offsetWidth/2)+'px';
+    focusNote.style.top = (Math.max(0,frame.top)+Math.min(frame.height*.15,72))+'px';
+    return;
+  }
+  const bounds = boxes.map(([,box]) => box);
+  const left = Math.max(0,Math.min(...bounds.map(box => box.left))-5);
+  const top = Math.max(0,Math.min(...bounds.map(box => box.top))-5);
+  const right = Math.min(innerWidth,Math.max(...bounds.map(box => box.right))+5);
+  const bottom = Math.min(innerHeight,Math.max(...bounds.map(box => box.bottom))+5);
+  Object.assign(focusRing.style,{left:left+'px',top:top+'px',width:right-left+'px',height:bottom-top+'px'});
+  const frame = (panel ?? game).getBoundingClientRect();
+  const inset = 6;
+  const minX = Math.max(0,frame.left) + inset;
+  const maxX = Math.min(innerWidth,frame.right) - inset;
+  const minY = Math.max(0,frame.top) + inset;
+  const maxY = Math.min(innerHeight,frame.bottom) - inset;
+  focusNote.style.boxSizing = 'border-box';
+  focusNote.style.maxWidth = Math.min(608,maxX-minX)+'px';
+  const half = focusNote.offsetWidth/2;
+  focusNote.style.left = Math.min(maxX-half,Math.max(minX+half,(left+right)/2))+'px';
+  const height = focusNote.offsetHeight;
+  const preferredTop = top-height-8 >= minY ? top-height-8 : bottom+8;
+  focusNote.style.top = Math.max(minY,Math.min(preferredTop,maxY-height))+'px';
+}
+function scheduleFirstDayFocus() {
+  if (focusFrame === undefined) focusFrame = requestAnimationFrame(drawFirstDayFocus);
+}
+const focusObserver = new MutationObserver(records => {
+  if (records.some(record => record.target !== focusRing && record.target !== focusNote)) scheduleFirstDayFocus();
+});
+focusObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','data-next-step']});
+for (const type of ['pointerdown','click']) document.addEventListener(type,event => {
+  if (targets.length && !targets.some(element => element.contains(event.target))) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+},true);
+addEventListener('resize',scheduleFirstDayFocus);
+addEventListener('scroll',scheduleFirstDayFocus,true);
+state.buns = goods.length;
+paint();
+scheduleFirstDayFocus();
+</script>
+</html>
